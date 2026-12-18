@@ -1,5 +1,68 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+Thumbs.db
+Desktop.ini
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code local logs
+.vscode/*.log
+
+# Flutter / Dart / Pub
+**/doc/api/
+**/ios/Flutter/.last_build_id
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
 /build/
-.DS_Store
+/coverage/
+.fvm/
+
+# Nested Gradle / native build output (root /build/ does not cover these)
+**/build/
+**/.gradle/
+**/.cxx/
+**/.kotlin/
+
+# Symbolication / obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android Studio APK output folders
+/android/app/debug
+/android/app/profile
+/android/app/release
+*.apk
+*.aab
+*.ap_
+*.ipa
+
+# Secrets and machine-local config
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.mobileprovision
+**/local.properties
+**/key.properties
+**/*.keystore
+**/*.jks
