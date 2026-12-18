@@ -1,0 +1,25 @@
+flutter_launcher_icons:
+  image_path: "assets/branding/app_icon.png"
+
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  min_sdk_android: 21
+
+  adaptive_icon_background: "assets/branding/icon_background.png"
+  adaptive_icon_foreground: "assets/branding/launcher_foreground.png"
+
+  web:
+    generate: true
+    image_path: "assets/branding/app_icon.png"
+    background_color: "#FF8800"
+    theme_color: "#FF8800"
+
+  macos:
+    generate: true
+    image_path: "assets/branding/app_icon.png"
+
+  windows:
+    generate: true
+    image_path: "assets/branding/app_icon.png"
+    icon_size: 48

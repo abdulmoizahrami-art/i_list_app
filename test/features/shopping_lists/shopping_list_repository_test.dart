@@ -1,0 +1,90 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ilist/core/database/app_database.dart';
+import 'package:ilist/core/models/shopping_list_models.dart';
+import 'package:ilist/core/storage/image_storage.dart';
+import 'package:ilist/features/shopping_items/data/shopping_item_repository.dart';
+import 'package:ilist/features/shopping_lists/data/shopping_list_repository.dart';
+
+void main() {
+  late AppDatabase db;
+  late ShoppingListRepository lists;
+  late ShoppingItemRepository items;
+
+  setUp(() {
+    db = AppDatabase.memory();
+    final storage = ImageStorage();
+    lists = ShoppingListRepository(
+      listDao: db.shoppingListDao,
+      database: db,
+      imageStorage: storage,
+    );
+    items = ShoppingItemRepository(
+      itemDao: db.shoppingItemDao,
+      imageStorage: storage,
+    );
+  });
+
+  tearDown(() async {
+    await db.close();
+  });
+
+  test('creates, updates, searches, sorts, and deletes lists', () async {
+    final first = await lists.createList(
+      name: 'Alpha',
+      details: 'notes',
+      budgetPul: 100000,
+      date: DateTime(2026, 8, 1),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    final second = await lists.createList(
+      name: 'Beta',
+      budgetPul: 50000,
+      date: DateTime(2026, 8, 2),
+    );
+
+    await items.createItem(
+      listId: second,
+      name: 'Rice',
+      price: 2000,
+      quantity: 3,
+    );
+
+    await lists.updateList(
+      id: first,
+      name: 'Alpha Plus',
+      details: 'updated',
+      budgetPul: 120000,
+      date: DateTime(2026, 8, 1),
+    );
+
+    final searched = await lists.watchSummaries(search: 'Alpha').first;
+    expect(searched.single.name, 'Alpha Plus');
+
+    final byTotal = await lists
+        .watchSummaries(sort: ShoppingListSort.highestTotal)
+        .first;
+    expect(byTotal.first.id, second);
+    expect(byTotal.first.totalAmount, 6000);
+
+    await lists.deleteList(second);
+    expect(await items.watchItems(second).first, isEmpty);
+    expect(await lists.getList(second), isNull);
+  });
+
+  test('rejects invalid item quantity', () async {
+    final listId = await lists.createList(
+      name: 'Bag',
+      budgetPul: 10000,
+      date: DateTime(2026, 8, 26),
+    );
+    expect(
+      () => items.createItem(
+        listId: listId,
+        name: 'Bad',
+        price: 100,
+        quantity: 0,
+      ),
+      throwsArgumentError,
+    );
+  });
+}

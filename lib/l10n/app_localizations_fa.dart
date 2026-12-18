@@ -1,0 +1,200 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Persian (`fa`).
+class AppLocalizationsFa extends AppLocalizations {
+  AppLocalizationsFa([String locale = 'fa']) : super(locale);
+
+  @override
+  String get appTitle => 'آی‌لیست';
+
+  @override
+  String get onboardingTitle1 => 'شما هر روز به آن نیاز دارید';
+
+  @override
+  String get onboardingSubtitle1 => 'خرید خود را هوشمند کنید';
+
+  @override
+  String get onboardingContinue => 'ادامه دهید';
+
+  @override
+  String get onboardingTitle2 => 'چرا از این برنامه استفاده کنیم؟';
+
+  @override
+  String get onboardingSubtitle2 =>
+      'ابتدا مبلغ هزینه روزانه خود را اضافه کنید و شروع به خرید کنید';
+
+  @override
+  String get onboardingStart => 'شروع کنید';
+
+  @override
+  String get listsTitle => 'آی لــــــیست';
+
+  @override
+  String get listsSubtitle => 'لیست و خریـد راحـت';
+
+  @override
+  String get searchListsHint => 'جستجوی لیست‌ها';
+
+  @override
+  String get sortLists => 'مرتب‌سازی';
+
+  @override
+  String get sortNewest => 'جدیدترین';
+
+  @override
+  String get sortOldest => 'قدیمی‌ترین';
+
+  @override
+  String get sortNameAz => 'نام از الف تا ی';
+
+  @override
+  String get sortNameZa => 'نام از ی تا الف';
+
+  @override
+  String get sortHighestTotal => 'بیشترین مبلغ';
+
+  @override
+  String get sortLowestTotal => 'کمترین مبلغ';
+
+  @override
+  String get emptyListsTitle => 'خالی است';
+
+  @override
+  String get emptyListsBody =>
+      'برای اضافه کردن برچسپ یا یادداشت\nروی دکمه افزودن + کلیک کنید.';
+
+  @override
+  String get addList => 'افزودن لیست';
+
+  @override
+  String get createListTitle => 'لیست جدید';
+
+  @override
+  String get editListTitle => 'ویرایش لیست';
+
+  @override
+  String get listNameLabel => 'نام لیست';
+
+  @override
+  String get listDetailsLabel => 'جزئیات (اختیاری)';
+
+  @override
+  String get listDateLabel => 'تاریخ';
+
+  @override
+  String get save => 'ذخیره';
+
+  @override
+  String get add => 'افزودن';
+
+  @override
+  String get confirm => 'تایید';
+
+  @override
+  String get cancel => 'لغو';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get edit => 'ویرایش';
+
+  @override
+  String get addItem => 'افزودن مورد';
+
+  @override
+  String get createItemTitle => 'موارد خود را اضافه کنید!';
+
+  @override
+  String get editItemTitle => 'ویرایش مورد';
+
+  @override
+  String get itemNameLabel => 'نام';
+
+  @override
+  String get itemPriceLabel => 'قیمت';
+
+  @override
+  String get itemQuantityLabel => 'تعداد';
+
+  @override
+  String get itemImageLabel => 'تصویر';
+
+  @override
+  String get pickFromGallery => 'گالری';
+
+  @override
+  String get pickFromCamera => 'دوربین';
+
+  @override
+  String get removeImage => 'حذف تصویر';
+
+  @override
+  String get emptyItemsTitle => 'یادداشت خالی است';
+
+  @override
+  String get emptyItemsBody => 'برای اضافه کردن مورد روی دکمه افزودن بزنید.';
+
+  @override
+  String itemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مورد',
+      one: '۱ مورد',
+      zero: 'بدون مورد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deleteListTitle => 'لیست حذف شود؟';
+
+  @override
+  String get deleteListBody =>
+      'این لیست و همه موارد آن حذف می‌شوند. این کار قابل بازگشت نیست.';
+
+  @override
+  String get deleteItemTitle => 'مورد حذف شود؟';
+
+  @override
+  String get deleteItemBody => 'این مورد از لیست حذف می‌شود.';
+
+  @override
+  String get nameRequired => 'نام الزامی است';
+
+  @override
+  String get priceRequired => 'قیمت معتبر وارد کنید';
+
+  @override
+  String get priceNegative => 'قیمت نمی‌تواند منفی باشد';
+
+  @override
+  String get quantityRequired => 'تعداد معتبر وارد کنید';
+
+  @override
+  String get quantityTooSmall => 'تعداد باید بیشتر از صفر باشد';
+
+  @override
+  String get genericError => 'مشکلی پیش آمد. دوباره تلاش کنید.';
+
+  @override
+  String get imagePermissionError =>
+      'دسترسی به عکس رد شد. می‌توانید آن را از تنظیمات فعال کنید.';
+
+  @override
+  String get imageSaveError => 'ذخیره تصویر ممکن نشد.';
+
+  @override
+  String get missingImage => 'تصویر پیدا نشد';
+
+  @override
+  String get retry => 'تلاش دوباره';
+
+  @override
+  String get currencySymbol => '؋';
+}
