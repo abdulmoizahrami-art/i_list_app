@@ -8,6 +8,13 @@ class WalletTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(data: AppTheme.walletFrom(Theme.of(context)), child: child);
+    final theme = AppTheme.walletFrom(Theme.of(context));
+    return Theme(
+      data: theme,
+      child: DefaultTextStyle(
+        style: theme.textTheme.bodyMedium ?? const TextStyle(),
+        child: child,
+      ),
+    );
   }
 }

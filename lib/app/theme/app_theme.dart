@@ -38,7 +38,6 @@ abstract final class AppTheme {
         : AppColors.walletLightBackground;
 
     return base.copyWith(
-      fontFamily: _fontFamily,
       textTheme: base.textTheme.apply(fontFamily: _fontFamily),
       primaryTextTheme: base.primaryTextTheme.apply(fontFamily: _fontFamily),
       colorScheme: base.colorScheme.copyWith(
