@@ -33,7 +33,7 @@ class ShoppingListFormDecoration {
       suffixIcon: suffixIcon,
       suffixIconConstraints: suffixIcon == null
           ? null
-          : const BoxConstraints(minWidth: 88, minHeight: 40),
+          : const BoxConstraints(minWidth: 96, minHeight: 40),
       floatingLabelBehavior: FloatingLabelBehavior.always,
       floatingLabelStyle: TextStyle(
         color: isDark ? const Color(0xFFBDB2A5) : theme.hintColor,

@@ -9,12 +9,12 @@ class ThemeModeController extends Notifier<ThemeMode> {
     try {
       final prefs = ref.watch(sharedPreferencesProvider);
       return switch (prefs.getString(PrefKeys.themeMode)) {
-        'light' => ThemeMode.light,
         'dark' => ThemeMode.dark,
-        _ => ThemeMode.system,
+        'system' => ThemeMode.system,
+        _ => ThemeMode.light,
       };
     } catch (_) {
-      return ThemeMode.system;
+      return ThemeMode.light;
     }
   }
 

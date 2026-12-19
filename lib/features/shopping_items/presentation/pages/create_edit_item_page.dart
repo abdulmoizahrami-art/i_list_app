@@ -15,13 +15,10 @@ import 'package:ilist/core/utils/form_validators.dart';
 import 'package:ilist/core/utils/money.dart';
 import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/app_button.dart';
-import 'package:ilist/core/widgets/amount_currency_dropdown.dart';
 import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/features/shopping_items/presentation/providers/shopping_item_providers.dart';
 import 'package:ilist/features/shopping_lists/presentation/providers/shopping_list_providers.dart';
-import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
-import 'package:ilist/features/wallet/presentation/widgets/wallet_currency_sheet.dart';
 
 class CreateEditItemPage extends ConsumerStatefulWidget {
   const CreateEditItemPage({super.key, required this.listId, this.itemId});
@@ -53,8 +50,6 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
 
   bool _loading = false;
   bool _hydrated = false;
-  String _currency = WalletCurrency.afn.code;
-  bool _currencyTouched = false;
 
   bool get _isEditing => widget.itemId != null;
 
@@ -138,10 +133,6 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
       }
 
       _quantity.text = DigitNormalizer.toPersian(item.quantity.toString());
-      _currency = item.currency.trim().isEmpty
-          ? WalletCurrency.afn.code
-          : item.currency.trim().toUpperCase();
-      _currencyTouched = true;
       _existingImageFile = await ref
           .read(imageStorageProvider)
           .fileFor(item.imagePath);
@@ -298,7 +289,7 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
           quantity: quantity,
           imagePath: storedPath,
           clearImage: _clearImage && storedPath == null,
-          currency: _resolvedCurrency(),
+          currency: _listCurrencyCode(),
         );
 
         AppLog.info(AppLog.itemForm, 'Updated item ${widget.itemId}');
@@ -309,7 +300,7 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
           price: price,
           quantity: quantity,
           imagePath: storedPath,
-          currency: _resolvedCurrency(),
+          currency: _listCurrencyCode(),
         );
 
         AppLog.info(AppLog.itemForm, 'Created item $id');
@@ -338,32 +329,10 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
     }
   }
 
-  String _resolvedCurrency() {
-    if (_currencyTouched) return _currency;
+  String _listCurrencyCode() {
     final list = ref.read(shoppingListProvider(widget.listId)).valueOrNull;
     final listCurrency = list?.currency.trim().toUpperCase() ?? '';
-    return listCurrency.isEmpty ? _currency : listCurrency;
-  }
-
-  Future<void> _addCurrency() async {
-    final enabled =
-        ref.read(walletCurrenciesProvider).valueOrNull ??
-        const [WalletCurrency.afn];
-    final available = WalletCurrency.addable
-        .where((currency) => !enabled.contains(currency))
-        .toList();
-    final selected = await WalletCurrencySheet.show(
-      context,
-      available: available,
-      existing: enabled,
-    );
-    if (selected == null) return;
-    await ref.read(walletRepositoryProvider).addCurrency(selected);
-    if (!mounted) return;
-    setState(() {
-      _currency = selected.code;
-      _currencyTouched = true;
-    });
+    return listCurrency.isEmpty ? WalletCurrency.afn.code : listCurrency;
   }
 
   @override
@@ -371,14 +340,7 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final list = ref.watch(shoppingListProvider(widget.listId)).valueOrNull;
-    final currencies =
-        ref.watch(walletCurrenciesProvider).valueOrNull ??
-        const [WalletCurrency.afn];
-    final selectedCurrency = _currencyTouched
-        ? _currency
-        : ((list?.currency.trim().isNotEmpty ?? false)
-              ? list!.currency.trim().toUpperCase()
-              : _currency);
+    final currencySymbol = WalletCurrency.fromCode(list?.currency).symbol;
 
     if (_isEditing && !_hydrated) {
       ref.watch(shoppingItemProvider(widget.itemId!));
@@ -492,21 +454,7 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
                   decoration: _itemFieldDecoration(
                     context,
                     l10n.itemPriceLabel,
-                    suffixIcon: Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: AmountCurrencyDropdown(
-                        currencies: currencies,
-                        selectedCode: selectedCurrency,
-                        enabled: !_loading,
-                        onChanged: (code) {
-                          setState(() {
-                            _currency = code;
-                            _currencyTouched = true;
-                          });
-                        },
-                        onAddCurrency: _addCurrency,
-                      ),
-                    ),
+                    suffixText: currencySymbol,
                   ),
                   validator: (value) => FormValidators.price(
                     value,

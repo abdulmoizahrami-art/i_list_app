@@ -7,7 +7,6 @@ import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/features/shopping_lists/presentation/providers/shopping_list_providers.dart';
 import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
-import 'package:ilist/l10n/app_localizations.dart';
 
 class ShoppingListFilterSheet extends ConsumerWidget {
   const ShoppingListFilterSheet({super.key});
@@ -127,26 +126,6 @@ class ShoppingListFilterSheet extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            _FilterSection(
-              title: l10n.sortLists,
-              child: Column(
-                children: [
-                  for (final option in const [
-                    ShoppingListSort.newest,
-                    ShoppingListSort.oldest,
-                    ShoppingListSort.nameAz,
-                    ShoppingListSort.nameZa,
-                  ])
-                    _SortTile(
-                      label: _sortLabel(l10n, option),
-                      selected: sort == option,
-                      onTap: () =>
-                          ref.read(listSortProvider.notifier).setSort(option),
-                    ),
-                ],
-              ),
-            ),
             if (hasFilters) ...[
               const SizedBox(height: AppSpacing.md),
               TextButton(
@@ -166,17 +145,6 @@ class ShoppingListFilterSheet extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  static String _sortLabel(AppLocalizations l10n, ShoppingListSort sort) {
-    return switch (sort) {
-      ShoppingListSort.newest => l10n.sortNewest,
-      ShoppingListSort.oldest => l10n.sortOldest,
-      ShoppingListSort.nameAz => l10n.sortNameAz,
-      ShoppingListSort.nameZa => l10n.sortNameZa,
-      ShoppingListSort.highestTotal => l10n.filterBiggestAmount,
-      ShoppingListSort.lowestTotal => l10n.filterSmallestAmount,
-    };
   }
 }
 

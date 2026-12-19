@@ -42,13 +42,27 @@ class AmountCurrencyDropdown extends StatelessWidget {
           Icons.keyboard_arrow_down_rounded,
           color: theme.colorScheme.primary,
         ),
+        selectedItemBuilder: (context) {
+          return [
+            for (final currency in options)
+              Align(alignment: Alignment.center, child: Text(currency.symbol)),
+            if (onAddCurrency != null)
+              Align(
+                alignment: Alignment.center,
+                child: Text('+ ${l10n.walletAddCurrency}'),
+              ),
+          ];
+        },
         style: theme.textTheme.bodyMedium?.copyWith(
           color: theme.colorScheme.primary,
           fontWeight: FontWeight.w800,
         ),
         items: [
           for (final currency in options)
-            DropdownMenuItem(value: currency.code, child: Text(currency.code)),
+            DropdownMenuItem(
+              value: currency.code,
+              child: Text(currency.symbol),
+            ),
           if (onAddCurrency != null)
             DropdownMenuItem(
               value: addValue,

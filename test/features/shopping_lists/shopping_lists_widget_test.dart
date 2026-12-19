@@ -40,7 +40,7 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(const Locale('fa'));
     expect(find.text(l10n.nameRequired), findsOneWidget);
     expect(find.byType(AmountCurrencyDropdown), findsOneWidget);
-    expect(find.text('AFN'), findsWidgets);
+    expect(find.text('؋'), findsWidgets);
   });
 
   testWidgets('create list form keeps space between title and fields', (
@@ -272,12 +272,12 @@ void main() {
     expect(find.text(l10n.filterBuyType), findsOneWidget);
     expect(find.text(l10n.filterBiggestAmount), findsOneWidget);
     expect(find.text(l10n.filterSmallestAmount), findsOneWidget);
-    expect(find.text(l10n.sortNewest), findsOneWidget);
+    expect(find.text(l10n.sortNewest), findsNothing);
     expect(find.text('خانه'), findsOneWidget);
 
     await tester.tapAt(const Offset(20, 24));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.sortNewest), findsNothing);
+    expect(find.text(l10n.filterCurrency), findsNothing);
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();

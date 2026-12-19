@@ -13,7 +13,7 @@ class MainApp extends StatelessWidget {
       title: 'Ilist',
       theme: IAppTheme().lightTheme,
       darkTheme: IAppTheme().darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.light,
       home: OnboardingPage(),
     );
   }
