@@ -28,6 +28,14 @@ void main() {
     });
   });
 
+  group('Money.toInput', () {
+    test('formats whole and fractional minor units for text fields', () {
+      expect(Money.toInput(1000), '10');
+      expect(Money.toInput(1050), '10.50');
+      expect(Money.toInput(5), '0.05');
+    });
+  });
+
   group('Money arithmetic', () {
     test('uses integer multiplication for line totals', () {
       expect(Money.itemTotal(price: 350, quantity: 1), 350);

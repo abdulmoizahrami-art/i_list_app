@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/database/app_database.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
 import 'package:ilist/core/providers/core_providers.dart';
@@ -87,6 +88,27 @@ final shoppingListSummariesProvider =
         currency: currency,
       );
     });
+
+class ListVisibleCount extends Notifier<int> {
+  @override
+  int build() {
+    ref.watch(listSearchQueryProvider);
+    ref.watch(listSortProvider);
+    ref.watch(listTypeFilterProvider);
+    ref.watch(listCurrencyFilterProvider);
+    return AppPagination.listsPageSize;
+  }
+
+  void loadMore(int total) {
+    if (state >= total) return;
+    final next = state + AppPagination.listsPageSize;
+    state = next > total ? total : next;
+  }
+}
+
+final listVisibleCountProvider = NotifierProvider<ListVisibleCount, int>(
+  ListVisibleCount.new,
+);
 
 final shoppingListProvider = StreamProvider.autoDispose
     .family<ShoppingList?, String>((ref, id) {

@@ -73,3 +73,22 @@ final walletSnapshotProvider = StreamProvider.autoDispose<WalletSnapshot>((
       .watch(walletRepositoryProvider)
       .watchSnapshot(filter: filter, currency: currency);
 });
+
+class WalletVisibleCount extends Notifier<int> {
+  @override
+  int build() {
+    ref.watch(walletFilterProvider);
+    ref.watch(walletSelectedCurrencyProvider);
+    return AppPagination.walletPageSize;
+  }
+
+  void loadMore(int total) {
+    if (state >= total) return;
+    final next = state + AppPagination.walletPageSize;
+    state = next > total ? total : next;
+  }
+}
+
+final walletVisibleCountProvider = NotifierProvider<WalletVisibleCount, int>(
+  WalletVisibleCount.new,
+);

@@ -21,15 +21,7 @@ class AmountCurrencyDropdown extends StatelessWidget {
   final VoidCallback? onAddCurrency;
 
   static String _currencyName(BuildContext context, WalletCurrency currency) {
-    final l10n = context.l10n;
-    return switch (currency.code) {
-      'AFN' => l10n.walletCurrencyAfn,
-      'USD' => l10n.walletCurrencyUsd,
-      'IRR' => l10n.walletCurrencyIrr,
-      'EUR' => l10n.walletCurrencyEur,
-      'PKR' => l10n.walletCurrencyPkr,
-      _ => currency.name,
-    };
+    return currency.localizedName(context.l10n);
   }
 
   @override

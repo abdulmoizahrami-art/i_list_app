@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:ilist/app/theme/app_colors.dart';
 import 'package:ilist/app/theme/app_theme.dart';
+import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/database/app_database.dart';
 import 'package:ilist/core/utils/currency_formatter.dart';
+import 'package:ilist/core/utils/date_formatter.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
 import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/widgets/amount_currency_dropdown.dart';
@@ -17,6 +21,7 @@ import 'package:ilist/features/shopping_items/presentation/providers/shopping_it
 import 'package:ilist/features/shopping_lists/presentation/widgets/shoping_list_header.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_list_card/shopping_list_card.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_list_empty_state.dart';
+import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_lists_shimmer.dart';
 import 'package:ilist/l10n/app_localizations.dart';
 
 import '../../helpers/pump_app.dart';
@@ -24,6 +29,24 @@ import '../../helpers/pump_app.dart';
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('fa');
+  });
+
+  testWidgets('home page shows a shimmer while lists load', (tester) async {
+    final lists = StreamController<List<ShoppingListSummary>>();
+    addTearDown(lists.close);
+
+    await tester.pumpWidget(
+      pumpLocalized(
+        const ShoppingListsPage(),
+        overrides: [
+          shoppingListSummariesProvider.overrideWith((ref) => lists.stream),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(ShoppingListsShimmer), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('shows empty state copy', (tester) async {
@@ -250,6 +273,10 @@ void main() {
       find.text(CurrencyFormatter.format(summary.budgetPul, symbol: '؋')),
       findsOneWidget,
     );
+    expect(
+      find.text(DateFormatter.formatAfghanDayMonth(summary.date)),
+      findsOneWidget,
+    );
 
     for (final size in [
       const Size(320, 640),
@@ -361,5 +388,58 @@ void main() {
     await tester.tapAt(const Offset(20, 24));
     await tester.pumpAndSettle();
     expect(find.text('لیست جدیدت را اضافه کن'), findsNothing);
+  });
+
+  testWidgets('home lists load the next page while scrolling', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final summaries = [
+      for (var i = 0; i < 12; i++)
+        ShoppingListSummary(
+          id: 'list-$i',
+          name: 'لیست $i',
+          details: 'جزئیات',
+          type: 'خانه',
+          budgetPul: 100000,
+          date: DateTime(2026, 8, 14),
+          createdAt: DateTime(2026, 8, 14),
+          updatedAt: DateTime(2026, 8, 14),
+          itemCount: 0,
+          totalAmount: 0,
+        ),
+    ];
+
+    await tester.pumpWidget(
+      pumpLocalized(
+        const ShoppingListsPage(),
+        overrides: [
+          shoppingListSummariesProvider.overrideWith(
+            (ref) => Stream.value(summaries),
+          ),
+          shoppingItemsProvider.overrideWith(
+            (ref, listId) => Stream.value(const <ShoppingItem>[]),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final firstPage = tester.widget<GridView>(find.byType(GridView));
+    expect(
+      (firstPage.childrenDelegate as SliverChildBuilderDelegate).childCount,
+      AppPagination.listsPageSize,
+    );
+
+    await tester.fling(find.byType(GridView), const Offset(0, -1600), 2400);
+    await tester.pumpAndSettle();
+
+    final nextPage = tester.widget<GridView>(find.byType(GridView));
+    expect(
+      (nextPage.childrenDelegate as SliverChildBuilderDelegate).childCount,
+      summaries.length,
+    );
   });
 }

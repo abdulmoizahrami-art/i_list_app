@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:ilist/app/theme/app_colors.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
+import 'package:ilist/core/widgets/app_shimmer.dart';
 import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/features/widgets/i_text.dart';
 import 'package:ilist/l10n/app_localizations.dart';
@@ -16,6 +17,7 @@ class ShoppingListHeader extends StatefulWidget {
     required this.toggleSearch,
     required this.openWallet,
     required this.walletBalanceLabel,
+    this.walletBalanceLoading = false,
   });
 
   final VoidCallback pickSort;
@@ -24,6 +26,7 @@ class ShoppingListHeader extends StatefulWidget {
   final VoidCallback toggleSearch;
   final VoidCallback openWallet;
   final String walletBalanceLabel;
+  final bool walletBalanceLoading;
 
   @override
   State<ShoppingListHeader> createState() => _ShoppingListHeaderState();
@@ -128,6 +131,7 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
                           child: _walletBalanceButton(
                             tooltip: l10n.walletOpen,
                             label: widget.walletBalanceLabel,
+                            loading: widget.walletBalanceLoading,
                             onPressed: widget.openWallet,
                             compact: compact || ultraCompact,
                             ultraCompact: ultraCompact,
@@ -166,6 +170,7 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
   Widget _walletBalanceButton({
     required String tooltip,
     required String label,
+    required bool loading,
     required VoidCallback onPressed,
     required bool compact,
     required bool ultraCompact,
@@ -233,20 +238,33 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
                       : 6,
                 ),
                 Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: walletColor,
-                      fontWeight: FontWeight.w800,
-                      fontSize: ultraCompact
-                          ? 10
-                          : compact
-                          ? 11
-                          : 13,
-                    ),
-                  ),
+                  child: loading
+                      ? AppShimmer(
+                          child: ShimmerBox(
+                            width: ultraCompact
+                                ? 36
+                                : compact
+                                ? 44
+                                : 56,
+                            height: ultraCompact ? 10 : 12,
+                            radius: 6,
+                            color: walletColor.withValues(alpha: 0.28),
+                          ),
+                        )
+                      : Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: walletColor,
+                            fontWeight: FontWeight.w800,
+                            fontSize: ultraCompact
+                                ? 10
+                                : compact
+                                ? 11
+                                : 13,
+                          ),
+                        ),
                 ),
               ],
             ),

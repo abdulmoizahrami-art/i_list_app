@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ilist/app/theme/app_theme.dart';
+import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
 import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/models/wallet_models.dart';
 import 'package:ilist/core/widgets/shamsi_date_picker.dart';
+import 'package:ilist/features/wallet/presentation/widgets/wallet_shimmer.dart';
+import 'package:ilist/features/wallet/presentation/widgets/wallet_transaction_tile.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/shopping_lists_page.dart';
 import 'package:ilist/features/shopping_lists/presentation/providers/shopping_list_providers.dart';
 import 'package:ilist/features/wallet/presentation/pages/wallet_page.dart';
@@ -16,6 +21,37 @@ import 'package:ilist/features/wallet/presentation/widgets/wallet_theme.dart';
 import 'package:ilist/l10n/app_localizations.dart';
 
 void main() {
+  testWidgets('wallet page shows a shimmer while snapshot loads', (
+    tester,
+  ) async {
+    final snapshots = StreamController<WalletSnapshot>();
+    addTearDown(snapshots.close);
+    final router = GoRouter(
+      routes: [GoRoute(path: '/', builder: (_, _) => const WalletPage())],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          walletCurrenciesProvider.overrideWith(
+            (ref) => Stream.value(const [WalletCurrency.afn]),
+          ),
+          walletSnapshotProvider.overrideWith((ref) => snapshots.stream),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('fa'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(WalletPageShimmer), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
   testWidgets('wallet page shows balance, filters, and history', (
     tester,
   ) async {
@@ -225,4 +261,74 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('wallet history loads the next page while scrolling', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final now = DateTime(2026, 8, 26);
+    final transactions = [
+      for (var i = 0; i < 25; i++)
+        WalletTransaction(
+          id: 'tx-$i',
+          type: WalletTransactionType.income,
+          amountPul: 1000,
+          title: 'tx-$i',
+          note: null,
+          occurredAt: now.subtract(Duration(days: i)),
+          createdAt: now,
+          updatedAt: now,
+          source: WalletTransactionSource.manual,
+          shoppingItemId: null,
+          shoppingListId: null,
+        ),
+    ];
+    final router = GoRouter(
+      routes: [GoRoute(path: '/', builder: (_, _) => const WalletPage())],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          walletCurrenciesProvider.overrideWith(
+            (ref) => Stream.value(const [WalletCurrency.afn]),
+          ),
+          walletSnapshotProvider.overrideWith(
+            (ref) => Stream.value(
+              WalletSnapshot(
+                balancePul: 25000,
+                incomePul: 25000,
+                expensePul: 0,
+                transactions: transactions,
+              ),
+            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('fa'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byType(WalletTransactionTile, skipOffstage: false),
+      findsNWidgets(AppPagination.walletPageSize),
+    );
+
+    await tester.fling(find.byType(ListView), const Offset(0, -4000), 4000);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byType(WalletTransactionTile, skipOffstage: false),
+      findsNWidgets(transactions.length),
+    );
+  });
 }

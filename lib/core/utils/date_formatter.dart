@@ -1,3 +1,4 @@
+import 'package:ilist/core/utils/digit_normalizer.dart';
 import 'package:intl/intl.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
@@ -18,23 +19,9 @@ abstract final class DateFormatter {
     final jalaliDate = Jalali.fromDateTime(date);
     final formatter = jalaliDate.formatter;
 
-    final day = _toPersianDigits(formatter.d);
+    final day = DigitNormalizer.toPersian(formatter.d);
     final month = formatter.mNAf;
 
     return '$day $month';
-  }
-
-  /// Convert English digits to Persian digits.
-  static String _toPersianDigits(String value) {
-    const english = '0123456789';
-    const persian = '۰۱۲۳۴۵۶۷۸۹';
-
-    return value.split('').map((character) {
-      final index = english.indexOf(character);
-
-      if (index == -1) return character;
-
-      return persian[index];
-    }).join();
   }
 }

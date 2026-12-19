@@ -6,8 +6,11 @@ import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/utils/app_log.dart';
 import 'package:ilist/core/utils/currency_formatter.dart';
+import 'package:ilist/core/models/shopping_list_models.dart';
 import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/error_view.dart';
+import 'package:ilist/core/widgets/load_more_scope.dart';
+import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_lists_shimmer.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shoping_list_header.dart';
 import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:ilist/l10n/app_localizations.dart';
@@ -56,9 +59,12 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
 
   // Custom header
 
-  // Shopping lists grid
-  Widget _buildListsGrid(List<dynamic> items) {
+  Widget _buildListsGrid(
+    List<ShoppingListSummary> items,
+    ScrollController controller,
+  ) {
     return GridView.builder(
+      controller: controller,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.md,
         AppSpacing.sm,
@@ -89,14 +95,17 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
   }
 
   // Page body
-  Widget _buildBody(AsyncValue<List<dynamic>> lists, AppLocalizations l10n) {
+  Widget _buildBody(
+    AsyncValue<List<ShoppingListSummary>> lists,
+    AppLocalizations l10n,
+  ) {
     final hasFilter =
         ref.watch(listSearchQueryProvider).trim().isNotEmpty ||
         ref.watch(listTypeFilterProvider) != null ||
         ref.watch(listCurrencyFilterProvider) != null;
 
     return lists.when(
-      loading: () => const LoadingView(),
+      loading: () => const ShoppingListsShimmer(),
       error: (error, stack) {
         AppLog.error(
           AppLog.lists,
@@ -116,7 +125,15 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
           return ShoppingListEmptyState(filtered: hasFilter);
         }
 
-        return _buildListsGrid(items);
+        final visibleCount = ref.watch(listVisibleCountProvider);
+        final visibleItems = takeVisibleItems(items, visibleCount);
+        return LoadMoreScope(
+          hasMore: visibleItems.length < items.length,
+          onLoadMore: () => ref
+              .read(listVisibleCountProvider.notifier)
+              .loadMore(items.length),
+          builder: (controller) => _buildListsGrid(visibleItems, controller),
+        );
       },
     );
   }
@@ -156,6 +173,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     final lists = ref.watch(shoppingListSummariesProvider);
     final wallet = ref.watch(walletSnapshotProvider);
     final visible = ref.watch(walletBalanceVisibleProvider);
+    final walletLoading = wallet.isLoading && !wallet.hasValue;
     final balanceLabel = wallet.maybeWhen(
       data: (snapshot) => visible
           ? CurrencyFormatter.format(
@@ -178,6 +196,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
           hideSearch: _hideSearch,
           openWallet: () => context.push('/wallet'),
           walletBalanceLabel: balanceLabel,
+          walletBalanceLoading: walletLoading,
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,

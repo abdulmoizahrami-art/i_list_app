@@ -72,7 +72,7 @@ class ShoppingListCardHeader extends StatelessWidget {
         Flexible(
           flex: 3,
           child: Text(
-            DateFormatter.format(summary.date),
+            DateFormatter.formatAfghanDayMonth(summary.date),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.left,

@@ -41,18 +41,25 @@ class WalletCurrency {
 
   static const List<WalletCurrency> addable = [usd, irr, eur, pkr];
 
-  static WalletCurrency fromCode(
-    String? code, {
-    String? symbol,
-    String? name,
-  }) {
+  static String normalizeCode(String? code) {
     final normalized = (code ?? fallback.code).trim().toUpperCase();
+    return normalized.isEmpty ? fallback.code : normalized;
+  }
+
+  static List<WalletCurrency> unusedBuiltIns(Iterable<WalletCurrency> enabled) {
+    return [
+      for (final currency in addable)
+        if (!enabled.contains(currency)) currency,
+    ];
+  }
+
+  static WalletCurrency fromCode(String? code, {String? symbol, String? name}) {
+    final normalized = normalizeCode(code);
     for (final currency in builtIn) {
       if (currency.code == normalized) {
         return currency;
       }
     }
-    if (normalized.isEmpty) return fallback;
     final resolvedSymbol = symbol?.trim();
     final resolvedName = name?.trim();
     return WalletCurrency(

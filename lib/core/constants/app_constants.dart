@@ -87,6 +87,13 @@ abstract final class MoneyConfig {
   static const String defaultSymbol = '؋';
 }
 
+/// Page sizes for infinite-scroll lists.
+abstract final class AppPagination {
+  static const int listsPageSize = 8;
+  static const int walletPageSize = 20;
+  static const double loadMoreExtent = 280;
+}
+
 /// Image storage configuration.
 abstract final class ImageConfig {
   static const String imagesFolder = 'images';

@@ -33,9 +33,7 @@ class WalletTransactionDao extends DatabaseAccessor<AppDatabase>
     }
 
     return query.watch().asyncMap((rows) async {
-      final currencies = {
-        for (final currency in await getCurrencies()) currency.code: currency,
-      };
+      final currencies = await _currenciesByCode();
       return rows
           .map((row) => _mapRow(row, currencies))
           .toList(growable: false);
@@ -86,10 +84,7 @@ class WalletTransactionDao extends DatabaseAccessor<AppDatabase>
       walletTransactions,
     )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
     if (row == null) return null;
-    final currencies = {
-      for (final currency in await getCurrencies()) currency.code: currency,
-    };
-    return _mapRow(row, currencies);
+    return _mapRow(row, await _currenciesByCode());
   }
 
   Future<WalletTransaction?> getByShoppingItemId(String itemId) async {
@@ -97,10 +92,13 @@ class WalletTransactionDao extends DatabaseAccessor<AppDatabase>
       walletTransactions,
     )..where((tbl) => tbl.shoppingItemId.equals(itemId))).getSingleOrNull();
     if (row == null) return null;
-    final currencies = {
+    return _mapRow(row, await _currenciesByCode());
+  }
+
+  Future<Map<String, WalletCurrency>> _currenciesByCode() async {
+    return {
       for (final currency in await getCurrencies()) currency.code: currency,
     };
-    return _mapRow(row, currencies);
   }
 
   Future<void> insertTransaction(WalletTransactionsCompanion row) {

@@ -3,9 +3,9 @@ import 'package:ilist/app/theme/app_colors.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/models/wallet_models.dart';
-import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
+import 'package:ilist/features/wallet/presentation/widgets/wallet_sheet_header.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_theme.dart';
 
 class WalletTypeSheet extends StatelessWidget {
@@ -25,19 +25,7 @@ class WalletTypeSheet extends StatelessWidget {
 
     return KeyboardAwareBottomSheet(
       fitContent: true,
-      title: Row(
-        children: [
-          AppBackButton(onPressed: () => Navigator.of(context).maybePop()),
-          Expanded(
-            child: Text(
-              l10n.walletChooseType,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
-          const SizedBox(width: 48),
-        ],
-      ),
+      title: WalletSheetHeader(title: l10n.walletChooseType),
       child: Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         child: Row(

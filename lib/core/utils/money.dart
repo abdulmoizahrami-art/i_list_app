@@ -5,6 +5,14 @@ import 'package:ilist/core/utils/digit_normalizer.dart';
 abstract final class Money {
   static int fromMajorUnits(int major) => major * MoneyConfig.scale;
 
+  /// Formats minor units for amount text fields, without a currency symbol.
+  static String toInput(int minorUnits) {
+    final major = minorUnits ~/ MoneyConfig.scale;
+    final minor = minorUnits % MoneyConfig.scale;
+    if (minor == 0) return '$major';
+    return '$major.${minor.toString().padLeft(2, '0')}';
+  }
+
   /// Parses a user-entered amount such as `200`, `۲۰۰`, `1,250`, or `200.50`.
   /// Returns null when the input is not a valid non-negative amount.
   static int? tryParse(String raw) {

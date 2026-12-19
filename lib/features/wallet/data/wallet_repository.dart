@@ -144,9 +144,7 @@ class WalletRepository {
     final amount = Money.itemTotal(price: price, quantity: quantity);
     final existing = await _walletDao.getByShoppingItemId(itemId);
     final now = DateTime.now();
-    final currencyCode = currency.trim().isEmpty
-        ? 'AFN'
-        : currency.trim().toUpperCase();
+    final currencyCode = WalletCurrency.normalizeCode(currency);
     if (existing == null) {
       await _walletDao.insertTransaction(
         WalletTransactionsCompanion.insert(
@@ -184,10 +182,10 @@ class WalletRepository {
     required String listId,
     required String currency,
   }) {
-    final currencyCode = currency.trim().isEmpty
-        ? 'AFN'
-        : currency.trim().toUpperCase();
-    return _walletDao.updateCurrencyByShoppingListId(listId, currencyCode);
+    return _walletDao.updateCurrencyByShoppingListId(
+      listId,
+      WalletCurrency.normalizeCode(currency),
+    );
   }
 
   Future<void> deleteShoppingExpense(String itemId) {

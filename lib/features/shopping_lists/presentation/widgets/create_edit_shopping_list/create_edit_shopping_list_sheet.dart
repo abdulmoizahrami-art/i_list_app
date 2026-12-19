@@ -11,7 +11,7 @@ import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
-import 'package:ilist/features/wallet/presentation/widgets/wallet_currency_sheet.dart';
+import 'package:ilist/features/wallet/presentation/wallet_currency_actions.dart';
 
 import 'controllers/shopping_list_form_controller.dart';
 import 'widgets/shopping_list_form.dart';
@@ -159,35 +159,14 @@ class _CreateEditShoppingListSheetState
   }
 
   Future<void> _addCurrency() async {
-    final enabled =
-        ref.read(walletCurrenciesProvider).valueOrNull ??
-        const [WalletCurrency.afn];
-    final available = WalletCurrency.addable
-        .where((currency) => !enabled.contains(currency))
-        .toList();
-    final selected = await WalletCurrencySheet.show(
-      context,
-      available: available,
-      existing: enabled,
-    );
-    if (selected == null) return;
-    await ref.read(walletRepositoryProvider).addCurrency(selected);
-    if (!mounted) return;
+    final selected = await WalletCurrencyActions.pickAndSave(context, ref);
+    if (selected == null || !mounted) return;
     setState(() {
       _form.currency = selected.code;
     });
   }
 
-  String _formatBudgetForInput(int budgetPul) {
-    final major = budgetPul ~/ 100;
-    final minor = budgetPul % 100;
-
-    if (minor == 0) {
-      return major.toString();
-    }
-
-    return '$major.${minor.toString().padLeft(2, '0')}';
-  }
+  String _formatBudgetForInput(int budgetPul) => Money.toInput(budgetPul);
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
