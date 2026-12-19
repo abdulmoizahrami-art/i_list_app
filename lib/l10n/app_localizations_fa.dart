@@ -378,4 +378,35 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get walletCurrencyExists => 'این ارز قبلاً اضافه شده است';
+
+  @override
+  String get shopOnline => 'خرید آنلاین';
+
+  @override
+  String get ifinaxTitle => 'آی‌فیناکس';
+
+  @override
+  String get icatalogTitle => 'آی‌کاتالوگ';
+
+  @override
+  String get ifinaxInfo => 'درباره آی‌فیناکس';
+
+  @override
+  String get ifinaxInfoBody =>
+      'آی‌فیناکس نرم‌افزار فروشگاه، موجودی و فروش است. آی‌کاتالوگ ویترین آنلاین فروشگاه‌های نزدیک است تا کالا را ببینید و سفارش دهید. آی‌لیست خرید روزانه را می‌نویسد و به کاتالوگ وصل می‌شود.';
+
+  @override
+  String get ifinaxWebsite => 'وب‌سایت آی‌فیناکس';
+
+  @override
+  String get icatalogWebsite => 'وب‌سایت آی‌کاتالوگ';
+
+  @override
+  String get ifinaxPlayStore => 'گوگل پلی';
+
+  @override
+  String get ifinaxAppStore => 'اپ استور';
+
+  @override
+  String get openLinkError => 'باز کردن لینک ممکن نشد.';
 }

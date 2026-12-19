@@ -379,4 +379,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletCurrencyExists => 'This currency is already added';
+
+  @override
+  String get shopOnline => 'Shop online';
+
+  @override
+  String get ifinaxTitle => 'iFinaX';
+
+  @override
+  String get icatalogTitle => 'iCatalog';
+
+  @override
+  String get ifinaxInfo => 'About iFinaX';
+
+  @override
+  String get ifinaxInfoBody =>
+      'iFinaX is store, inventory, and sales software. iCatalog is the online storefront for nearby shops so you can browse items and order. iList writes the daily shopping list and connects to the catalog.';
+
+  @override
+  String get ifinaxWebsite => 'iFinaX website';
+
+  @override
+  String get icatalogWebsite => 'iCatalog website';
+
+  @override
+  String get ifinaxPlayStore => 'Google Play';
+
+  @override
+  String get ifinaxAppStore => 'App Store';
+
+  @override
+  String get openLinkError => 'Could not open the link.';
 }

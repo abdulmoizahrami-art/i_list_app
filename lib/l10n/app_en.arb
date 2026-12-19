@@ -125,5 +125,15 @@
   "walletCurrencyCodeInvalid": "Enter a 3-letter currency code",
   "walletCurrencyNameRequired": "Currency name is required",
   "walletCurrencySymbolRequired": "Currency symbol is required",
-  "walletCurrencyExists": "This currency is already added"
+  "walletCurrencyExists": "This currency is already added",
+  "shopOnline": "Shop online",
+  "ifinaxTitle": "iFinaX",
+  "icatalogTitle": "iCatalog",
+  "ifinaxInfo": "About iFinaX",
+  "ifinaxInfoBody": "iFinaX is store, inventory, and sales software. iCatalog is the online storefront for nearby shops so you can browse items and order. iList writes the daily shopping list and connects to the catalog.",
+  "ifinaxWebsite": "iFinaX website",
+  "icatalogWebsite": "iCatalog website",
+  "ifinaxPlayStore": "Google Play",
+  "ifinaxAppStore": "App Store",
+  "openLinkError": "Could not open the link."
 }

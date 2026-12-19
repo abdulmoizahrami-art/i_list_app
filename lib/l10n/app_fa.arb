@@ -125,5 +125,15 @@
   "walletCurrencyCodeInvalid": "کد سه حرفی ارز را وارد کنید",
   "walletCurrencyNameRequired": "نام ارز الزامی است",
   "walletCurrencySymbolRequired": "نشانه ارز الزامی است",
-  "walletCurrencyExists": "این ارز قبلاً اضافه شده است"
+  "walletCurrencyExists": "این ارز قبلاً اضافه شده است",
+  "shopOnline": "خرید آنلاین",
+  "ifinaxTitle": "آی‌فیناکس",
+  "icatalogTitle": "آی‌کاتالوگ",
+  "ifinaxInfo": "درباره آی‌فیناکس",
+  "ifinaxInfoBody": "آی‌فیناکس نرم‌افزار فروشگاه، موجودی و فروش است. آی‌کاتالوگ ویترین آنلاین فروشگاه‌های نزدیک است تا کالا را ببینید و سفارش دهید. آی‌لیست خرید روزانه را می‌نویسد و به کاتالوگ وصل می‌شود.",
+  "ifinaxWebsite": "وب‌سایت آی‌فیناکس",
+  "icatalogWebsite": "وب‌سایت آی‌کاتالوگ",
+  "ifinaxPlayStore": "گوگل پلی",
+  "ifinaxAppStore": "اپ استور",
+  "openLinkError": "باز کردن لینک ممکن نشد."
 }

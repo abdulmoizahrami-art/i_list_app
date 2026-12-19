@@ -12,6 +12,7 @@ import 'package:ilist/core/utils/date_formatter.dart';
 import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/confirm_dialog.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/create_edit_shopping_list_page.dart';
+import 'package:ilist/features/shopping_lists/presentation/widgets/ifinax_catalog_sheet.dart';
 
 class ShoppingListDetailsAppBar extends ConsumerStatefulWidget
     implements PreferredSizeWidget {
@@ -111,8 +112,43 @@ class _ShoppingListDetailsAppBarState
         overflow: TextOverflow.ellipsis,
       ),
 
-      // List menu
       actions: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(end: 2),
+          child: Tooltip(
+            message: l10n.shopOnline,
+            child: TextButton(
+              onPressed: () => IfinaxCatalogSheet.show(context),
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.primary,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/images/icatalog_logo.png',
+                    width: 26,
+                    height: 26,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.shopOnline,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
         PopupMenuButton<String>(
           icon: SvgPicture.asset(
             'assets/icon/menu.svg',

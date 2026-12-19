@@ -811,6 +811,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This currency is already added'**
   String get walletCurrencyExists;
+
+  /// No description provided for @shopOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop online'**
+  String get shopOnline;
+
+  /// No description provided for @ifinaxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'iFinaX'**
+  String get ifinaxTitle;
+
+  /// No description provided for @icatalogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'iCatalog'**
+  String get icatalogTitle;
+
+  /// No description provided for @ifinaxInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'About iFinaX'**
+  String get ifinaxInfo;
+
+  /// No description provided for @ifinaxInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'iFinaX is store, inventory, and sales software. iCatalog is the online storefront for nearby shops so you can browse items and order. iList writes the daily shopping list and connects to the catalog.'**
+  String get ifinaxInfoBody;
+
+  /// No description provided for @ifinaxWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'iFinaX website'**
+  String get ifinaxWebsite;
+
+  /// No description provided for @icatalogWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'iCatalog website'**
+  String get icatalogWebsite;
+
+  /// No description provided for @ifinaxPlayStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play'**
+  String get ifinaxPlayStore;
+
+  /// No description provided for @ifinaxAppStore.
+  ///
+  /// In en, this message translates to:
+  /// **'App Store'**
+  String get ifinaxAppStore;
+
+  /// No description provided for @openLinkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get openLinkError;
 }
 
 class _AppLocalizationsDelegate

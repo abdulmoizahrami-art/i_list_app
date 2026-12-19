@@ -94,6 +94,18 @@ abstract final class AppPagination {
   static const double loadMoreExtent = 280;
 }
 
+/// Official iFinaX and iCatalog destinations.
+abstract final class IfinaxLinks {
+  static final Uri website = Uri.parse('https://ifinax.com');
+  static final Uri catalog = Uri.parse('https://catalog.ifinax.com');
+  static final Uri playStore = Uri.parse(
+    'https://play.google.com/store/search?q=iFinaX&c=apps',
+  );
+  static final Uri appStore = Uri.parse(
+    'https://apps.apple.com/search?term=iFinaX',
+  );
+}
+
 /// Image storage configuration.
 abstract final class ImageConfig {
   static const String imagesFolder = 'images';

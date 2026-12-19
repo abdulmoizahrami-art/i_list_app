@@ -26,6 +26,7 @@ dependencies:
   flutter_native_splash: ^2.4.7
   flutter_svg: ^2.3.4
   shamsi_date: ^1.1.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

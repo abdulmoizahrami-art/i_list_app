@@ -33,7 +33,22 @@ void main() {
     );
 
     expect(find.byType(AppSvgIcon), findsOneWidget);
+    expect(find.byTooltip('خرید آنلاین'), findsOneWidget);
+    expect(find.text('خرید آنلاین'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('خرید آنلاین'));
+    await tester.pumpAndSettle();
+    expect(find.text('آی‌فیناکس'), findsOneWidget);
+    expect(find.text('آی‌کاتالوگ'), findsOneWidget);
+    expect(find.text('خرید آنلاین'), findsWidgets);
+
+    await tester.tap(find.byTooltip('درباره آی‌فیناکس'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('آی‌کاتالوگ ویترین آنلاین'), findsOneWidget);
+
+    await tester.tapAt(const Offset(20, 24));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
