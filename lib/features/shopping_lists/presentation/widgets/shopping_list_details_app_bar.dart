@@ -9,7 +9,7 @@ import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/app_log.dart';
 import 'package:ilist/core/utils/date_formatter.dart';
-import 'package:ilist/core/widgets/app_svg_icon.dart';
+import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/confirm_dialog.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/create_edit_shopping_list_page.dart';
 
@@ -94,8 +94,7 @@ class _ShoppingListDetailsAppBarState
       automaticallyImplyLeading: false,
 
       // Back button
-      leading: IconButton(
-        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      leading: AppBackButton(
         onPressed: () {
           if (context.canPop()) {
             context.pop();
@@ -103,7 +102,6 @@ class _ShoppingListDetailsAppBarState
             context.go('/');
           }
         },
-        icon: const AppSvgIcon('assets/icon/back.svg', assetPath: ''),
       ),
 
       // Date stays in its original AppBar position.

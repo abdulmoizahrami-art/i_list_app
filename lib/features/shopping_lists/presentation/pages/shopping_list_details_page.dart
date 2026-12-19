@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/utils/app_log.dart';
+import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/error_view.dart';
 import 'package:ilist/features/shopping_items/presentation/pages/create_edit_item_page.dart';
 import 'package:ilist/features/shopping_items/presentation/providers/shopping_item_providers.dart';
@@ -51,7 +52,9 @@ class ShoppingListDetailsPage extends ConsumerWidget {
         );
 
         return Scaffold(
-          appBar: AppBar(),
+          appBar: AppBar(
+            leading: AppBackButton(onPressed: () => context.go('/')),
+          ),
           body: ErrorView(
             onRetry: () {
               ref.invalidate(shoppingListProvider(listId));
@@ -64,7 +67,9 @@ class ShoppingListDetailsPage extends ConsumerWidget {
           AppLog.error(AppLog.listDetails, 'List $listId was not found');
 
           return Scaffold(
-            appBar: AppBar(),
+            appBar: AppBar(
+              leading: AppBackButton(onPressed: () => context.go('/')),
+            ),
             body: ErrorView(
               message: l10n.genericError,
               onRetry: () => context.go('/'),

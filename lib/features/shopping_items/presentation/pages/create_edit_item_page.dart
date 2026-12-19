@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import 'package:ilist/core/utils/app_log.dart';
 import 'package:ilist/core/utils/digit_normalizer.dart';
 import 'package:ilist/core/utils/form_validators.dart';
 import 'package:ilist/core/utils/money.dart';
+import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/app_button.dart';
 import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
@@ -40,11 +43,16 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
   final _picker = ImagePicker();
 
   XFile? _picked;
+  File? _existingImageFile;
+  bool _clearImage = false;
 
   bool _loading = false;
   bool _hydrated = false;
 
   bool get _isEditing => widget.itemId != null;
+
+  bool get _hasPreview =>
+      _picked != null || (!_clearImage && _existingImageFile != null);
 
   @override
   void initState() {
@@ -123,6 +131,9 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
       }
 
       _quantity.text = DigitNormalizer.toPersian(item.quantity.toString());
+      _existingImageFile = await ref
+          .read(imageStorageProvider)
+          .fileFor(item.imagePath);
 
       _hydrated = true;
 
@@ -174,6 +185,7 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
 
       setState(() {
         _picked = file;
+        _clearImage = false;
       });
 
       AppLog.info(AppLog.itemForm, 'Image selected: ${file.path}');
@@ -191,6 +203,47 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
         SnackBar(content: Text(context.l10n.imagePermissionError)),
       );
     }
+  }
+
+  void _removeImage() {
+    setState(() {
+      _picked = null;
+      _clearImage = true;
+    });
+  }
+
+  Future<void> _previewImage() async {
+    if (!_hasPreview) return;
+
+    final image = _picked != null
+        ? Image.file(File(_picked!.path), fit: BoxFit.contain)
+        : Image.file(_existingImageFile!, fit: BoxFit.contain);
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return Dialog(
+          insetPadding: const EdgeInsets.all(20),
+          backgroundColor: Colors.black,
+          child: Stack(
+            children: [
+              InteractiveViewer(child: Center(child: image)),
+              PositionedDirectional(
+                top: 8,
+                end: 8,
+                child: IconButton(
+                  tooltip: MaterialLocalizations.of(
+                    dialogContext,
+                  ).closeButtonTooltip,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  icon: const Icon(Icons.close, color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _submit() async {
@@ -233,7 +286,7 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
           price: price,
           quantity: quantity,
           imagePath: storedPath,
-          clearImage: false,
+          clearImage: _clearImage && storedPath == null,
         );
 
         AppLog.info(AppLog.itemForm, 'Updated item ${widget.itemId}');
@@ -289,22 +342,32 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
           scrollController: _scrollController,
           scrollPhysics: const ClampingScrollPhysics(),
           fitContent: true,
-          maxHeightFactor: 0.85,
+          maxHeightFactor: 0.92,
           handleWidth: 98,
           handleTopPadding: 24,
           handleColor: theme.colorScheme.onSurface.withValues(alpha: 0.8),
           sheetMargin: const EdgeInsets.fromLTRB(9, 20, 9, 0),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(50)),
           title: Padding(
-            padding: const EdgeInsets.only(top: 28),
-            child: Text(
-              _isEditing ? l10n.editListTitle : l10n.createItemTitle,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                color: theme.colorScheme.onSurface,
-                fontSize: 24,
-                fontWeight: FontWeight.w700,
-              ),
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(
+              children: [
+                AppBackButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+                Expanded(
+                  child: Text(
+                    _isEditing ? l10n.editItemTitle : l10n.createItemTitle,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: theme.colorScheme.onSurface,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 48),
+              ],
             ),
           ),
           footer: Theme(
@@ -337,14 +400,16 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 26),
-                _ImagePickerRow(
+                const SizedBox(height: 18),
+                _ItemImageEditor(
+                  picked: _picked,
+                  existingFile: _clearImage ? null : _existingImageFile,
                   onGallery: () => _pick(ImageSource.gallery),
                   onCamera: () => _pick(ImageSource.camera),
+                  onPreview: _previewImage,
+                  onRemove: _hasPreview ? _removeImage : null,
                 ),
-
-                const SizedBox(height: 32),
-
+                const SizedBox(height: 28),
                 TextFormField(
                   controller: _name,
                   focusNode: _nameFocus,
@@ -363,9 +428,7 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
                     section: AppLog.itemForm,
                   ),
                 ),
-
                 const SizedBox(height: 24),
-
                 TextFormField(
                   controller: _price,
                   focusNode: _priceFocus,
@@ -391,9 +454,7 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
                     section: AppLog.itemForm,
                   ),
                 ),
-
                 const SizedBox(height: 24),
-
                 TextFormField(
                   controller: _quantity,
                   focusNode: _quantityFocus,
@@ -464,47 +525,154 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
   }
 }
 
-class _ImagePickerRow extends StatelessWidget {
-  const _ImagePickerRow({required this.onGallery, required this.onCamera});
+class _ItemImageEditor extends StatelessWidget {
+  const _ItemImageEditor({
+    required this.picked,
+    required this.existingFile,
+    required this.onGallery,
+    required this.onCamera,
+    required this.onPreview,
+    required this.onRemove,
+  });
 
+  final XFile? picked;
+  final File? existingFile;
   final VoidCallback onGallery;
   final VoidCallback onCamera;
+  final VoidCallback onPreview;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final iconColor = Theme.of(context).colorScheme.primary;
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final previewFile = picked != null ? File(picked!.path) : existingFile;
+    final hasImage = previewFile != null;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Column(
       children: [
-        IconButton(
-          tooltip: 'Camera',
-          onPressed: onCamera,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 72, minHeight: 72),
-          icon: AppSvgIcon(
-            'camera',
-            assetPath: 'assets/icon/camera.svg',
-            size: 68,
-            color: iconColor,
+        Material(
+          color: theme.colorScheme.primary.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: hasImage ? onPreview : onGallery,
+            child: SizedBox(
+              height: 176,
+              width: double.infinity,
+              child: hasImage
+                  ? Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.file(
+                          previewFile,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stack) {
+                            return Center(child: Text(l10n.missingImage));
+                          },
+                        ),
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Colors.transparent, Color(0x99000000)],
+                            ),
+                          ),
+                        ),
+                        PositionedDirectional(
+                          start: 12,
+                          end: 12,
+                          bottom: 12,
+                          child: Text(
+                            l10n.changeImage,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.add_photo_alternate_outlined,
+                          size: 42,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.addImage,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
           ),
         ),
-
-        const SizedBox(width: 32),
-
-        IconButton(
-          tooltip: 'Gallery',
-          onPressed: onGallery,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 72, minHeight: 72),
-          icon: AppSvgIcon(
-            'gallery',
-            assetPath: 'assets/icon/galary.svg',
-            size: 68,
-            color: iconColor,
-          ),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _ImageActionButton(
+              tooltip: l10n.pickFromCamera,
+              assetPath: 'assets/icon/camera.svg',
+              onPressed: onCamera,
+            ),
+            const SizedBox(width: 18),
+            _ImageActionButton(
+              tooltip: l10n.pickFromGallery,
+              assetPath: 'assets/icon/galary.svg',
+              onPressed: onGallery,
+            ),
+            if (onRemove != null) ...[
+              const SizedBox(width: 18),
+              _ImageActionButton(
+                tooltip: l10n.removeImage,
+                icon: Icons.delete_outline,
+                onPressed: onRemove!,
+              ),
+            ],
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _ImageActionButton extends StatelessWidget {
+  const _ImageActionButton({
+    required this.tooltip,
+    required this.onPressed,
+    this.assetPath,
+    this.icon,
+  });
+
+  final String tooltip;
+  final VoidCallback onPressed;
+  final String? assetPath;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+
+    return IconButton.filledTonal(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: color.withValues(alpha: 0.12),
+        foregroundColor: color,
+        minimumSize: const Size(52, 52),
+      ),
+      icon: assetPath != null
+          ? AppSvgIcon(tooltip, assetPath: assetPath!, size: 26, color: color)
+          : Icon(icon, color: color),
     );
   }
 }

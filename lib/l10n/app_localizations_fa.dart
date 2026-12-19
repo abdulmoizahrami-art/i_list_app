@@ -134,6 +134,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get removeImage => 'حذف تصویر';
 
   @override
+  String get addImage => 'افزودن تصویر';
+
+  @override
+  String get changeImage => 'تغییر تصویر';
+
+  @override
   String get emptyItemsTitle => 'یادداشت خالی است';
 
   @override

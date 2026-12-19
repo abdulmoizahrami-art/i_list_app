@@ -41,6 +41,8 @@
   "pickFromGallery": "گالری",
   "pickFromCamera": "دوربین",
   "removeImage": "حذف تصویر",
+  "addImage": "افزودن تصویر",
+  "changeImage": "تغییر تصویر",
   "emptyItemsTitle": "یادداشت خالی است",
   "emptyItemsBody": "برای اضافه کردن مورد روی دکمه افزودن بزنید.",
   "itemCount": "{count, plural, =0{بدون مورد} =1{۱ مورد} other{{count} مورد}}",

@@ -41,6 +41,8 @@
   "pickFromGallery": "Gallery",
   "pickFromCamera": "Camera",
   "removeImage": "Remove image",
+  "addImage": "Add image",
+  "changeImage": "Change image",
   "emptyItemsTitle": "This list is empty",
   "emptyItemsBody": "Tap add to add a label or note.",
   "itemCount": "{count, plural, =0{No items} =1{1 item} other{{count} items}}",

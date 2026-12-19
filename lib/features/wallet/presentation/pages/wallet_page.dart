@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ilist/app/theme/app_colors.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/models/wallet_models.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/date_formatter.dart';
+import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/confirm_dialog.dart';
 import 'package:ilist/core/widgets/error_view.dart';
 import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
@@ -38,22 +40,51 @@ class WalletPage extends ConsumerWidget {
       context: context,
       builder: (sheetContext) {
         final l10n = sheetContext.l10n;
+        final theme = Theme.of(sheetContext);
         return WalletTheme(
           child: SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.edit_outlined),
-                  title: Text(l10n.edit),
-                  onTap: () => Navigator.pop(sheetContext, 'edit'),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.delete_outline),
-                  title: Text(l10n.delete),
-                  onTap: () => Navigator.pop(sheetContext, 'delete'),
-                ),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.md,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    transaction.title,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  ListTile(
+                    leading: const Icon(Icons.edit_outlined),
+                    title: Text(l10n.edit),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                    ),
+                    onTap: () => Navigator.pop(sheetContext, 'edit'),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  ListTile(
+                    leading: Icon(
+                      Icons.delete_outline,
+                      color: theme.colorScheme.error,
+                    ),
+                    title: Text(
+                      l10n.delete,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadii.md),
+                    ),
+                    onTap: () => Navigator.pop(sheetContext, 'delete'),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -86,6 +117,7 @@ class WalletPage extends ConsumerWidget {
       child: Builder(
         builder: (context) {
           final l10n = context.l10n;
+          final theme = Theme.of(context);
           final snapshot = ref.watch(walletSnapshotProvider);
           final filter = ref.watch(walletFilterProvider);
           final visible = ref.watch(walletBalanceVisibleProvider);
@@ -93,10 +125,7 @@ class WalletPage extends ConsumerWidget {
           return Scaffold(
             appBar: AppBar(
               title: Text(l10n.walletTitle),
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.pop(),
-              ),
+              leading: AppBackButton(onPressed: () => context.pop()),
             ),
             floatingActionButton: FloatingActionButton(
               tooltip: l10n.walletAdd,
@@ -132,6 +161,11 @@ class WalletPage extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: FilledButton.tonalIcon(
+                            style: FilledButton.styleFrom(
+                              foregroundColor: theme.colorScheme.primary,
+                              backgroundColor: theme.colorScheme.primary
+                                  .withValues(alpha: 0.12),
+                            ),
                             onPressed: () => WalletFormSheet.show(
                               context,
                               type: WalletTransactionType.income,
@@ -143,6 +177,12 @@ class WalletPage extends ConsumerWidget {
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: FilledButton.tonalIcon(
+                            style: FilledButton.styleFrom(
+                              foregroundColor: AppColors.expense,
+                              backgroundColor: AppColors.expense.withValues(
+                                alpha: 0.12,
+                              ),
+                            ),
                             onPressed: () => WalletFormSheet.show(
                               context,
                               type: WalletTransactionType.expense,

@@ -6,6 +6,7 @@ import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/app_log.dart';
 import 'package:ilist/core/utils/money.dart';
+import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 
 import 'controllers/shopping_list_form_controller.dart';
@@ -261,10 +262,18 @@ class _CreateEditShoppingListSheetState
         backgroundColor: isDark
             ? theme.colorScheme.surface
             : theme.scaffoldBackgroundColor,
-        title: Text(
-          widget.isEditing ? 'ویرایش لیست' : 'لیست جدیدت را اضافه کن',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge,
+        title: Row(
+          children: [
+            AppBackButton(onPressed: () => Navigator.of(context).maybePop()),
+            Expanded(
+              child: Text(
+                widget.isEditing ? 'ویرایش لیست' : 'لیست جدیدت را اضافه کن',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            const SizedBox(width: 48),
+          ],
         ),
         footer: ShoppingListSubmitButton(
           loading: _loading,

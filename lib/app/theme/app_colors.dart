@@ -22,6 +22,6 @@ abstract final class AppColors {
   static const Color walletDarkPrimary = Color(0xFF32B8C6);
   static const Color walletPrimarySoft = Color(0xFFB7E4E8);
   static const Color walletLightBackground = Color(0xFFF3FBFC);
-  static const Color income = Color(0xFF1B8A5A);
-  static const Color expense = Color(0xFFC2410C);
+  static const Color income = walletPrimary;
+  static const Color expense = Color(0xFFE53935);
 }

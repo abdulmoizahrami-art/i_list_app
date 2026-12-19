@@ -134,6 +134,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeImage => 'Remove image';
 
   @override
+  String get addImage => 'Add image';
+
+  @override
+  String get changeImage => 'Change image';
+
+  @override
   String get emptyItemsTitle => 'This list is empty';
 
   @override

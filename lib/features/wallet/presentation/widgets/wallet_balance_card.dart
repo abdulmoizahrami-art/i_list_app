@@ -70,7 +70,9 @@ class WalletBalanceCard extends StatelessWidget {
               ),
               const Spacer(),
               IconButton(
-                tooltip: visible ? l10n.walletHideBalance : l10n.walletShowBalance,
+                tooltip: visible
+                    ? l10n.walletHideBalance
+                    : l10n.walletShowBalance,
                 onPressed: onToggleVisibility,
                 icon: Icon(
                   visible
@@ -101,9 +103,8 @@ class WalletBalanceCard extends StatelessWidget {
               Expanded(
                 child: _SummaryChip(
                   label: l10n.walletIncome,
-                  value: visible
-                      ? CurrencyFormatter.format(incomePul)
-                      : '••••',
+                  value: visible ? CurrencyFormatter.format(incomePul) : '••••',
+                  accent: Colors.white,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
@@ -113,6 +114,7 @@ class WalletBalanceCard extends StatelessWidget {
                   value: visible
                       ? CurrencyFormatter.format(expensePul)
                       : '••••',
+                  accent: const Color(0xFFFFCDD2),
                 ),
               ),
             ],
@@ -127,10 +129,12 @@ class _SummaryChip extends StatelessWidget {
   const _SummaryChip({
     required this.label,
     required this.value,
+    required this.accent,
   });
 
   final String label;
   final String value;
+  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +162,7 @@ class _SummaryChip extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Colors.white,
+              color: accent,
               fontWeight: FontWeight.w700,
             ),
           ),
