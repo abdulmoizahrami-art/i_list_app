@@ -70,6 +70,55 @@ void main() {
     expect(find.text(l10n.walletExpense), findsWidgets);
     expect(find.text('معاش'), findsOneWidget);
     expect(find.text(l10n.walletAll), findsOneWidget);
+    expect(find.text(l10n.walletAddCurrency), findsOneWidget);
+  });
+
+  testWidgets('wallet page can open add currency and create a custom one', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('fa'));
+    final router = GoRouter(
+      routes: [GoRoute(path: '/', builder: (_, _) => const WalletPage())],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          walletCurrenciesProvider.overrideWith(
+            (ref) => Stream.value(const [WalletCurrency.afn]),
+          ),
+          walletSnapshotProvider.overrideWith(
+            (ref) => Stream.value(
+              const WalletSnapshot(
+                balancePul: 0,
+                incomePul: 0,
+                expensePul: 0,
+                transactions: [],
+              ),
+            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('fa'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l10n.walletAddCurrency));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.walletChooseCurrency), findsOneWidget);
+    expect(find.textContaining('USD'), findsOneWidget);
+    expect(find.text(l10n.walletNewCurrency), findsOneWidget);
+
+    await tester.tap(find.text(l10n.walletNewCurrency));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.walletCurrencyNameLabel), findsOneWidget);
+    expect(find.text(l10n.walletCurrencyCodeLabel), findsOneWidget);
   });
 
   testWidgets('shopping header wallet button navigates to wallet', (

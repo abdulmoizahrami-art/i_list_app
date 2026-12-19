@@ -32,56 +32,75 @@ class WalletTransactionDao extends DatabaseAccessor<AppDatabase>
       query.where((tbl) => tbl.type.equals(WalletTransactionType.expense.name));
     }
 
-    return query.watch().map(
-      (rows) => rows.map(_mapRow).toList(growable: false),
-    );
+    return query.watch().asyncMap((rows) async {
+      final currencies = {
+        for (final currency in await getCurrencies()) currency.code: currency,
+      };
+      return rows
+          .map((row) => _mapRow(row, currencies))
+          .toList(growable: false);
+    });
   }
 
   Stream<List<WalletCurrency>> watchCurrencies() {
     final query = select(walletCurrencies)
       ..orderBy([(tbl) => OrderingTerm.asc(tbl.createdAt)]);
-    return query.watch().map((rows) {
-      final codes = rows
-          .map((row) => WalletCurrency.fromCode(row.code))
-          .toList();
-      if (!codes.contains(WalletCurrency.afn)) {
-        codes.insert(0, WalletCurrency.afn);
-      }
-      return codes;
-    });
+    return query.watch().map(_mapCurrencies);
   }
 
   Future<List<WalletCurrency>> getCurrencies() async {
     final rows = await select(walletCurrencies).get();
-    final codes = rows.map((row) => WalletCurrency.fromCode(row.code)).toList();
-    if (!codes.contains(WalletCurrency.afn)) {
-      codes.insert(0, WalletCurrency.afn);
-    }
-    return codes;
+    return _mapCurrencies(rows);
   }
 
   Future<void> addCurrency(WalletCurrency currency) {
     return into(walletCurrencies).insert(
       WalletCurrenciesCompanion.insert(
         code: currency.code,
+        name: Value(currency.name),
+        symbol: Value(currency.symbol),
         createdAt: DateTime.now(),
       ),
       mode: InsertMode.insertOrIgnore,
     );
   }
 
+  List<WalletCurrency> _mapCurrencies(List<WalletCurrencyRow> rows) {
+    final codes = rows
+        .map(
+          (row) => WalletCurrency.fromCode(
+            row.code,
+            name: row.name,
+            symbol: row.symbol,
+          ),
+        )
+        .toList();
+    if (!codes.contains(WalletCurrency.afn)) {
+      codes.insert(0, WalletCurrency.afn);
+    }
+    return codes;
+  }
+
   Future<WalletTransaction?> getById(String id) async {
     final row = await (select(
       walletTransactions,
     )..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
-    return row == null ? null : _mapRow(row);
+    if (row == null) return null;
+    final currencies = {
+      for (final currency in await getCurrencies()) currency.code: currency,
+    };
+    return _mapRow(row, currencies);
   }
 
   Future<WalletTransaction?> getByShoppingItemId(String itemId) async {
     final row = await (select(
       walletTransactions,
     )..where((tbl) => tbl.shoppingItemId.equals(itemId))).getSingleOrNull();
-    return row == null ? null : _mapRow(row);
+    if (row == null) return null;
+    final currencies = {
+      for (final currency in await getCurrencies()) currency.code: currency,
+    };
+    return _mapRow(row, currencies);
   }
 
   Future<void> insertTransaction(WalletTransactionsCompanion row) {
@@ -110,12 +129,16 @@ class WalletTransactionDao extends DatabaseAccessor<AppDatabase>
     )..where((tbl) => tbl.shoppingListId.equals(listId))).go();
   }
 
-  WalletTransaction _mapRow(WalletTransactionRow row) {
+  WalletTransaction _mapRow(
+    WalletTransactionRow row,
+    Map<String, WalletCurrency> currencies,
+  ) {
     return WalletTransaction(
       id: row.id,
       type: WalletTransactionType.values.byName(row.type),
       amountPul: row.amountPul,
-      currency: WalletCurrency.fromCode(row.currency),
+      currency:
+          currencies[row.currency] ?? WalletCurrency.fromCode(row.currency),
       title: row.title,
       note: row.note,
       occurredAt: row.occurredAt,

@@ -679,6 +679,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Afghani'**
   String get walletCurrencyAfn;
+
+  /// No description provided for @walletCurrencyEur.
+  ///
+  /// In en, this message translates to:
+  /// **'Euro'**
+  String get walletCurrencyEur;
+
+  /// No description provided for @walletCurrencyPkr.
+  ///
+  /// In en, this message translates to:
+  /// **'Pakistani Rupee'**
+  String get walletCurrencyPkr;
+
+  /// No description provided for @walletNewCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'New currency'**
+  String get walletNewCurrency;
+
+  /// No description provided for @walletCurrencyCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency code'**
+  String get walletCurrencyCodeLabel;
+
+  /// No description provided for @walletCurrencyNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency name'**
+  String get walletCurrencyNameLabel;
+
+  /// No description provided for @walletCurrencySymbolLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol'**
+  String get walletCurrencySymbolLabel;
+
+  /// No description provided for @walletCurrencyCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 3-letter currency code'**
+  String get walletCurrencyCodeInvalid;
+
+  /// No description provided for @walletCurrencyNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency name is required'**
+  String get walletCurrencyNameRequired;
+
+  /// No description provided for @walletCurrencySymbolRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency symbol is required'**
+  String get walletCurrencySymbolRequired;
+
+  /// No description provided for @walletCurrencyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This currency is already added'**
+  String get walletCurrencyExists;
 }
 
 class _AppLocalizationsDelegate

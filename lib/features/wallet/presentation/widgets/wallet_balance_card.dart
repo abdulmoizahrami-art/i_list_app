@@ -3,7 +3,6 @@ import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/utils/currency_formatter.dart';
-import 'package:ilist/core/widgets/app_svg_icon.dart';
 
 class WalletBalanceCard extends StatelessWidget {
   const WalletBalanceCard({
@@ -83,12 +82,35 @@ class WalletBalanceCard extends StatelessWidget {
                             onTap: onAddCurrency,
                             borderRadius: BorderRadius.circular(AppRadii.pill),
                             child: Padding(
-                              padding: const EdgeInsets.all(AppSpacing.sm),
-                              child: AppSvgIcon(
-                                l10n.walletAddCurrency,
-                                assetPath: 'assets/icon/add.svg',
-                                size: 22,
-                                tint: false,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.md,
+                                vertical: AppSpacing.xs,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '+',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(
+                                          color: onCard,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    l10n.walletAddCurrency,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          color: onCard,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),

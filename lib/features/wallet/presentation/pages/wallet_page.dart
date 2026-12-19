@@ -38,11 +38,11 @@ class WalletPage extends ConsumerWidget {
     final available = WalletCurrency.addable
         .where((currency) => !enabled.contains(currency))
         .toList();
-    if (available.isEmpty) return;
 
     final selected = await WalletCurrencySheet.show(
       context,
       available: available,
+      existing: enabled,
     );
     if (selected == null) return;
     await ref.read(walletRepositoryProvider).addCurrency(selected);
@@ -153,9 +153,6 @@ class WalletPage extends ConsumerWidget {
           final currencies =
               ref.watch(walletCurrenciesProvider).valueOrNull ??
               const [WalletCurrency.afn];
-          final canAddCurrency = WalletCurrency.addable.any(
-            (currency) => !currencies.contains(currency),
-          );
 
           return Scaffold(
             appBar: AppBar(
@@ -195,9 +192,7 @@ class WalletPage extends ConsumerWidget {
                       onSelectCurrency: (currency) => ref
                           .read(walletSelectedCurrencyProvider.notifier)
                           .select(currency),
-                      onAddCurrency: canAddCurrency
-                          ? () => _addCurrency(context, ref)
-                          : null,
+                      onAddCurrency: () => _addCurrency(context, ref),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Row(

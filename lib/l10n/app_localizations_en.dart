@@ -313,4 +313,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletCurrencyAfn => 'Afghani';
+
+  @override
+  String get walletCurrencyEur => 'Euro';
+
+  @override
+  String get walletCurrencyPkr => 'Pakistani Rupee';
+
+  @override
+  String get walletNewCurrency => 'New currency';
+
+  @override
+  String get walletCurrencyCodeLabel => 'Currency code';
+
+  @override
+  String get walletCurrencyNameLabel => 'Currency name';
+
+  @override
+  String get walletCurrencySymbolLabel => 'Symbol';
+
+  @override
+  String get walletCurrencyCodeInvalid => 'Enter a 3-letter currency code';
+
+  @override
+  String get walletCurrencyNameRequired => 'Currency name is required';
+
+  @override
+  String get walletCurrencySymbolRequired => 'Currency symbol is required';
+
+  @override
+  String get walletCurrencyExists => 'This currency is already added';
 }

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'package:ilist/app/theme/app_colors.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/features/widgets/i_text.dart';
 import 'package:ilist/l10n/app_localizations.dart';
 
-class ShopingListHeader extends StatefulWidget {
-  const ShopingListHeader({
+class ShoppingListHeader extends StatefulWidget {
+  const ShoppingListHeader({
     super.key,
     required this.pickSort,
     required this.onSearch,
@@ -25,10 +26,10 @@ class ShopingListHeader extends StatefulWidget {
   final String walletBalanceLabel;
 
   @override
-  State<ShopingListHeader> createState() => _ShopingListHeaderState();
+  State<ShoppingListHeader> createState() => _ShoppingListHeaderState();
 }
 
-class _ShopingListHeaderState extends State<ShopingListHeader> {
+class _ShoppingListHeaderState extends State<ShoppingListHeader> {
   static const double _searchFieldHeight = 44;
 
   final _searchController = TextEditingController();
@@ -126,6 +127,7 @@ class _ShopingListHeaderState extends State<ShopingListHeader> {
                         label: widget.walletBalanceLabel,
                         onPressed: widget.openWallet,
                         compact: compact || ultraCompact,
+                        ultraCompact: ultraCompact,
                       ),
                       _headerButton(
                         tooltip: l10n.searchListsHint,
@@ -161,8 +163,12 @@ class _ShopingListHeaderState extends State<ShopingListHeader> {
     required String label,
     required VoidCallback onPressed,
     required bool compact,
+    required bool ultraCompact,
   }) {
     final theme = Theme.of(context);
+    final walletColor = theme.brightness == Brightness.dark
+        ? AppColors.walletDarkPrimary
+        : AppColors.walletPrimary;
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 4),
       child: Tooltip(
@@ -170,29 +176,74 @@ class _ShopingListHeaderState extends State<ShopingListHeader> {
         child: TextButton(
           onPressed: onPressed,
           style: TextButton.styleFrom(
-            foregroundColor: theme.colorScheme.primary,
-            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.12),
+            foregroundColor: walletColor,
+            backgroundColor: walletColor.withValues(alpha: 0.12),
             padding: EdgeInsets.symmetric(
-              horizontal: compact ? 8 : 12,
+              horizontal: ultraCompact
+                  ? 6
+                  : compact
+                  ? 8
+                  : 10,
               vertical: 8,
             ),
-            minimumSize: Size(compact ? 56 : 72, compact ? 36 : 40),
+            minimumSize: Size(
+              ultraCompact
+                  ? 48
+                  : compact
+                  ? 64
+                  : 88,
+              compact ? 36 : 40,
+            ),
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadii.pill),
             ),
           ),
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: compact ? 72 : 108),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.w800,
-                fontSize: compact ? 12 : 14,
-              ),
+            constraints: BoxConstraints(
+              maxWidth: ultraCompact
+                  ? 72
+                  : compact
+                  ? 92
+                  : 132,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppSvgIcon(
+                  tooltip,
+                  assetPath: 'assets/icon/wallet.svg',
+                  size: ultraCompact
+                      ? 16
+                      : compact
+                      ? 18
+                      : 20,
+                  color: walletColor,
+                ),
+                SizedBox(
+                  width: ultraCompact
+                      ? 3
+                      : compact
+                      ? 4
+                      : 6,
+                ),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: walletColor,
+                      fontWeight: FontWeight.w800,
+                      fontSize: ultraCompact
+                          ? 11
+                          : compact
+                          ? 12
+                          : 14,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

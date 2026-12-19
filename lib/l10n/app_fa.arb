@@ -103,5 +103,15 @@
   "walletChooseCurrency": "کدام ارز را اضافه می‌کنید؟",
   "walletCurrencyUsd": "دالر امریکایی",
   "walletCurrencyIrr": "ریال ایران",
-  "walletCurrencyAfn": "افغانی"
+  "walletCurrencyAfn": "افغانی",
+  "walletCurrencyEur": "یورو",
+  "walletCurrencyPkr": "روپیه پاکستان",
+  "walletNewCurrency": "ارز جدید",
+  "walletCurrencyCodeLabel": "کد ارز",
+  "walletCurrencyNameLabel": "نام ارز",
+  "walletCurrencySymbolLabel": "نشانه",
+  "walletCurrencyCodeInvalid": "کد سه حرفی ارز را وارد کنید",
+  "walletCurrencyNameRequired": "نام ارز الزامی است",
+  "walletCurrencySymbolRequired": "نشانه ارز الزامی است",
+  "walletCurrencyExists": "این ارز قبلاً اضافه شده است"
 }

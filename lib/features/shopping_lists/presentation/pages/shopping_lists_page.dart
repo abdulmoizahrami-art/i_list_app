@@ -209,7 +209,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(76),
-        child: ShopingListHeader(
+        child: ShoppingListHeader(
           pickSort: _pickSort,
           onSearch: (q) {
             _onSearchChanged(q);

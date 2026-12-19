@@ -1752,6 +1752,26 @@ class $WalletCurrenciesTable extends WalletCurrencies
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _symbolMeta = const VerificationMeta('symbol');
+  @override
+  late final GeneratedColumn<String> symbol = GeneratedColumn<String>(
+    'symbol',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1764,7 +1784,7 @@ class $WalletCurrenciesTable extends WalletCurrencies
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [code, createdAt];
+  List<GeneratedColumn> get $columns => [code, name, symbol, createdAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1784,6 +1804,18 @@ class $WalletCurrenciesTable extends WalletCurrencies
       );
     } else if (isInserting) {
       context.missing(_codeMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('symbol')) {
+      context.handle(
+        _symbolMeta,
+        symbol.isAcceptableOrUnknown(data['symbol']!, _symbolMeta),
+      );
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -1806,6 +1838,14 @@ class $WalletCurrenciesTable extends WalletCurrencies
         DriftSqlType.string,
         data['${effectivePrefix}code'],
       )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      symbol: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}symbol'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -1822,12 +1862,21 @@ class $WalletCurrenciesTable extends WalletCurrencies
 class WalletCurrencyRow extends DataClass
     implements Insertable<WalletCurrencyRow> {
   final String code;
+  final String name;
+  final String symbol;
   final DateTime createdAt;
-  const WalletCurrencyRow({required this.code, required this.createdAt});
+  const WalletCurrencyRow({
+    required this.code,
+    required this.name,
+    required this.symbol,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['code'] = Variable<String>(code);
+    map['name'] = Variable<String>(name);
+    map['symbol'] = Variable<String>(symbol);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -1835,6 +1884,8 @@ class WalletCurrencyRow extends DataClass
   WalletCurrenciesCompanion toCompanion(bool nullToAbsent) {
     return WalletCurrenciesCompanion(
       code: Value(code),
+      name: Value(name),
+      symbol: Value(symbol),
       createdAt: Value(createdAt),
     );
   }
@@ -1846,6 +1897,8 @@ class WalletCurrencyRow extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WalletCurrencyRow(
       code: serializer.fromJson<String>(json['code']),
+      name: serializer.fromJson<String>(json['name']),
+      symbol: serializer.fromJson<String>(json['symbol']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -1854,18 +1907,28 @@ class WalletCurrencyRow extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'code': serializer.toJson<String>(code),
+      'name': serializer.toJson<String>(name),
+      'symbol': serializer.toJson<String>(symbol),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
 
-  WalletCurrencyRow copyWith({String? code, DateTime? createdAt}) =>
-      WalletCurrencyRow(
-        code: code ?? this.code,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  WalletCurrencyRow copyWith({
+    String? code,
+    String? name,
+    String? symbol,
+    DateTime? createdAt,
+  }) => WalletCurrencyRow(
+    code: code ?? this.code,
+    name: name ?? this.name,
+    symbol: symbol ?? this.symbol,
+    createdAt: createdAt ?? this.createdAt,
+  );
   WalletCurrencyRow copyWithCompanion(WalletCurrenciesCompanion data) {
     return WalletCurrencyRow(
       code: data.code.present ? data.code.value : this.code,
+      name: data.name.present ? data.name.value : this.name,
+      symbol: data.symbol.present ? data.symbol.value : this.symbol,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1874,43 +1937,57 @@ class WalletCurrencyRow extends DataClass
   String toString() {
     return (StringBuffer('WalletCurrencyRow(')
           ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('symbol: $symbol, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(code, createdAt);
+  int get hashCode => Object.hash(code, name, symbol, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is WalletCurrencyRow &&
           other.code == this.code &&
+          other.name == this.name &&
+          other.symbol == this.symbol &&
           other.createdAt == this.createdAt);
 }
 
 class WalletCurrenciesCompanion extends UpdateCompanion<WalletCurrencyRow> {
   final Value<String> code;
+  final Value<String> name;
+  final Value<String> symbol;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const WalletCurrenciesCompanion({
     this.code = const Value.absent(),
+    this.name = const Value.absent(),
+    this.symbol = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WalletCurrenciesCompanion.insert({
     required String code,
+    this.name = const Value.absent(),
+    this.symbol = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : code = Value(code),
        createdAt = Value(createdAt);
   static Insertable<WalletCurrencyRow> custom({
     Expression<String>? code,
+    Expression<String>? name,
+    Expression<String>? symbol,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (code != null) 'code': code,
+      if (name != null) 'name': name,
+      if (symbol != null) 'symbol': symbol,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1918,11 +1995,15 @@ class WalletCurrenciesCompanion extends UpdateCompanion<WalletCurrencyRow> {
 
   WalletCurrenciesCompanion copyWith({
     Value<String>? code,
+    Value<String>? name,
+    Value<String>? symbol,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
     return WalletCurrenciesCompanion(
       code: code ?? this.code,
+      name: name ?? this.name,
+      symbol: symbol ?? this.symbol,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1933,6 +2014,12 @@ class WalletCurrenciesCompanion extends UpdateCompanion<WalletCurrencyRow> {
     final map = <String, Expression>{};
     if (code.present) {
       map['code'] = Variable<String>(code.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (symbol.present) {
+      map['symbol'] = Variable<String>(symbol.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -1947,6 +2034,8 @@ class WalletCurrenciesCompanion extends UpdateCompanion<WalletCurrencyRow> {
   String toString() {
     return (StringBuffer('WalletCurrenciesCompanion(')
           ..write('code: $code, ')
+          ..write('name: $name, ')
+          ..write('symbol: $symbol, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3540,12 +3629,16 @@ typedef $$WalletTransactionsTableProcessedTableManager =
 typedef $$WalletCurrenciesTableCreateCompanionBuilder =
     WalletCurrenciesCompanion Function({
       required String code,
+      Value<String> name,
+      Value<String> symbol,
       required DateTime createdAt,
       Value<int> rowid,
     });
 typedef $$WalletCurrenciesTableUpdateCompanionBuilder =
     WalletCurrenciesCompanion Function({
       Value<String> code,
+      Value<String> name,
+      Value<String> symbol,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -3561,6 +3654,16 @@ class $$WalletCurrenciesTableFilterComposer
   });
   ColumnFilters<String> get code => $composableBuilder(
     column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get symbol => $composableBuilder(
+    column: $table.symbol,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3584,6 +3687,16 @@ class $$WalletCurrenciesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get symbol => $composableBuilder(
+    column: $table.symbol,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -3601,6 +3714,12 @@ class $$WalletCurrenciesTableAnnotationComposer
   });
   GeneratedColumn<String> get code =>
       $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get symbol =>
+      $composableBuilder(column: $table.symbol, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -3644,20 +3763,28 @@ class $$WalletCurrenciesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> code = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> symbol = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WalletCurrenciesCompanion(
                 code: code,
+                name: name,
+                symbol: symbol,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String code,
+                Value<String> name = const Value.absent(),
+                Value<String> symbol = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => WalletCurrenciesCompanion.insert(
                 code: code,
+                name: name,
+                symbol: symbol,
                 createdAt: createdAt,
                 rowid: rowid,
               ),

@@ -31,7 +31,14 @@ class WalletSelectedCurrency extends Notifier<WalletCurrency> {
   WalletCurrency build() {
     try {
       final prefs = ref.watch(sharedPreferencesProvider);
-      return WalletCurrency.fromCode(prefs.getString(PrefKeys.walletCurrency));
+      final code = prefs.getString(PrefKeys.walletCurrency);
+      final currencies = ref.watch(walletCurrenciesProvider).valueOrNull;
+      if (currencies != null) {
+        for (final currency in currencies) {
+          if (currency.code == code) return currency;
+        }
+      }
+      return WalletCurrency.fromCode(code);
     } catch (_) {
       return WalletCurrency.afn;
     }

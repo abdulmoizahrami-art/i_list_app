@@ -182,4 +182,23 @@ void main() {
     expect(usd.balancePul, 5000);
     expect(currencies, containsAll([WalletCurrency.afn, WalletCurrency.usd]));
   });
+
+  test('stores a custom currency with its own balance', () async {
+    const custom = WalletCurrency(code: 'CNY', symbol: '¥', name: 'Yuan');
+    await wallet.addCurrency(custom);
+    await wallet.createManual(
+      type: WalletTransactionType.income,
+      amountPul: 8800,
+      title: 'Yuan gift',
+      occurredAt: DateTime(2026, 8, 4),
+      currency: custom,
+    );
+
+    final snapshot = await wallet.watchSnapshot(currency: custom).first;
+    final currencies = await wallet.watchCurrencies().first;
+
+    expect(snapshot.balancePul, 8800);
+    expect(snapshot.currency.symbol, '¥');
+    expect(currencies, contains(custom));
+  });
 }

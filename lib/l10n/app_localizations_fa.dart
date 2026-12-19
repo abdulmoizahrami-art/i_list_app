@@ -312,4 +312,34 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get walletCurrencyAfn => 'افغانی';
+
+  @override
+  String get walletCurrencyEur => 'یورو';
+
+  @override
+  String get walletCurrencyPkr => 'روپیه پاکستان';
+
+  @override
+  String get walletNewCurrency => 'ارز جدید';
+
+  @override
+  String get walletCurrencyCodeLabel => 'کد ارز';
+
+  @override
+  String get walletCurrencyNameLabel => 'نام ارز';
+
+  @override
+  String get walletCurrencySymbolLabel => 'نشانه';
+
+  @override
+  String get walletCurrencyCodeInvalid => 'کد سه حرفی ارز را وارد کنید';
+
+  @override
+  String get walletCurrencyNameRequired => 'نام ارز الزامی است';
+
+  @override
+  String get walletCurrencySymbolRequired => 'نشانه ارز الزامی است';
+
+  @override
+  String get walletCurrencyExists => 'این ارز قبلاً اضافه شده است';
 }

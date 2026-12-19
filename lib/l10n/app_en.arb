@@ -103,5 +103,15 @@
   "walletChooseCurrency": "Which currency do you want to add?",
   "walletCurrencyUsd": "US Dollar",
   "walletCurrencyIrr": "Iranian Rial",
-  "walletCurrencyAfn": "Afghani"
+  "walletCurrencyAfn": "Afghani",
+  "walletCurrencyEur": "Euro",
+  "walletCurrencyPkr": "Pakistani Rupee",
+  "walletNewCurrency": "New currency",
+  "walletCurrencyCodeLabel": "Currency code",
+  "walletCurrencyNameLabel": "Currency name",
+  "walletCurrencySymbolLabel": "Symbol",
+  "walletCurrencyCodeInvalid": "Enter a 3-letter currency code",
+  "walletCurrencyNameRequired": "Currency name is required",
+  "walletCurrencySymbolRequired": "Currency symbol is required",
+  "walletCurrencyExists": "This currency is already added"
 }

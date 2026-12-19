@@ -26,7 +26,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration {
@@ -76,6 +76,14 @@ class AppDatabase extends _$AppDatabase {
           }
           await m.createTable(walletCurrencies);
           await _ensureDefaultCurrency();
+        }
+
+        if (from < 7) {
+          if (from >= 6) {
+            await m.addColumn(walletCurrencies, walletCurrencies.name);
+            await m.addColumn(walletCurrencies, walletCurrencies.symbol);
+          }
+          await _backfillCurrencyDetails();
         }
       },
 
@@ -140,13 +148,59 @@ class AppDatabase extends _$AppDatabase {
         this,
       ).addColumn(walletTransactions, walletTransactions.currency);
     }
+
+    final currencyColumns = await customSelect(
+      'PRAGMA table_info(wallet_currencies)',
+    ).get();
+    final currencyColumnNames = currencyColumns
+        .map((row) => row.read<String>('name'))
+        .toSet();
+    if (!currencyColumnNames.contains('name')) {
+      await Migrator(this).addColumn(walletCurrencies, walletCurrencies.name);
+    }
+    if (!currencyColumnNames.contains('symbol')) {
+      await Migrator(this).addColumn(walletCurrencies, walletCurrencies.symbol);
+    }
+    await _backfillCurrencyDetails();
   }
 
   Future<void> _ensureDefaultCurrency() async {
     await into(walletCurrencies).insert(
-      WalletCurrenciesCompanion.insert(code: 'AFN', createdAt: DateTime.now()),
+      WalletCurrenciesCompanion.insert(
+        code: 'AFN',
+        name: const Value('Afghani'),
+        symbol: const Value('؋'),
+        createdAt: DateTime.now(),
+      ),
       mode: InsertMode.insertOrIgnore,
     );
+    await _backfillCurrencyDetails();
+  }
+
+  Future<void> _backfillCurrencyDetails() async {
+    const defaults = {
+      'AFN': ('Afghani', '؋'),
+      'USD': ('US Dollar', '\$'),
+      'IRR': ('Iranian Rial', 'ریال'),
+      'EUR': ('Euro', '€'),
+      'PKR': ('Pakistani Rupee', '₨'),
+    };
+    for (final entry in defaults.entries) {
+      await customStatement(
+        '''
+UPDATE wallet_currencies
+SET name = CASE WHEN name = '' THEN ? ELSE name END,
+    symbol = CASE WHEN symbol = '' THEN ? ELSE symbol END
+WHERE code = ?
+''',
+        [entry.value.$1, entry.value.$2, entry.key],
+      );
+    }
+    await customStatement('''
+UPDATE wallet_currencies
+SET name = CASE WHEN name = '' THEN code ELSE name END,
+    symbol = CASE WHEN symbol = '' THEN code ELSE symbol END
+''');
   }
 
   Future<void> _backfillShoppingExpenses() async {

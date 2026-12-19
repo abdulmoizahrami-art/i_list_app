@@ -1,31 +1,84 @@
-enum WalletCurrency {
-  afn,
-  usd,
-  irr;
+class WalletCurrency {
+  const WalletCurrency({
+    required this.code,
+    required this.symbol,
+    required this.name,
+  });
 
-  String get code => switch (this) {
-    WalletCurrency.afn => 'AFN',
-    WalletCurrency.usd => 'USD',
-    WalletCurrency.irr => 'IRR',
-  };
+  final String code;
+  final String symbol;
+  final String name;
 
-  String get symbol => switch (this) {
-    WalletCurrency.afn => '؋',
-    WalletCurrency.usd => '\$',
-    WalletCurrency.irr => 'ریال',
-  };
+  static const WalletCurrency afn = WalletCurrency(
+    code: 'AFN',
+    symbol: '؋',
+    name: 'Afghani',
+  );
+  static const WalletCurrency usd = WalletCurrency(
+    code: 'USD',
+    symbol: '\$',
+    name: 'US Dollar',
+  );
+  static const WalletCurrency irr = WalletCurrency(
+    code: 'IRR',
+    symbol: 'ریال',
+    name: 'Iranian Rial',
+  );
+  static const WalletCurrency eur = WalletCurrency(
+    code: 'EUR',
+    symbol: '€',
+    name: 'Euro',
+  );
+  static const WalletCurrency pkr = WalletCurrency(
+    code: 'PKR',
+    symbol: '₨',
+    name: 'Pakistani Rupee',
+  );
 
-  static const WalletCurrency fallback = WalletCurrency.afn;
+  static const WalletCurrency fallback = afn;
 
-  static const List<WalletCurrency> addable = [
-    WalletCurrency.usd,
-    WalletCurrency.irr,
-  ];
+  static const List<WalletCurrency> builtIn = [afn, usd, irr, eur, pkr];
 
-  static WalletCurrency fromCode(String? code) {
-    return WalletCurrency.values.firstWhere(
-      (currency) => currency.code == code,
-      orElse: () => WalletCurrency.fallback,
+  static const List<WalletCurrency> addable = [usd, irr, eur, pkr];
+
+  static WalletCurrency fromCode(
+    String? code, {
+    String? symbol,
+    String? name,
+  }) {
+    final normalized = (code ?? fallback.code).trim().toUpperCase();
+    for (final currency in builtIn) {
+      if (currency.code == normalized) {
+        return currency;
+      }
+    }
+    if (normalized.isEmpty) return fallback;
+    final resolvedSymbol = symbol?.trim();
+    final resolvedName = name?.trim();
+    return WalletCurrency(
+      code: normalized,
+      symbol: (resolvedSymbol == null || resolvedSymbol.isEmpty)
+          ? normalized
+          : resolvedSymbol,
+      name: (resolvedName == null || resolvedName.isEmpty)
+          ? normalized
+          : resolvedName,
     );
   }
+
+  static String? validateCode(String? value) {
+    final code = value?.trim().toUpperCase() ?? '';
+    if (!RegExp(r'^[A-Z]{3}$').hasMatch(code)) {
+      return null;
+    }
+    return code;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WalletCurrency && other.code == code;
+  }
+
+  @override
+  int get hashCode => code.hashCode;
 }

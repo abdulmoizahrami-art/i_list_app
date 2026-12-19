@@ -17,7 +17,7 @@ Future<T?> showAppModalBottomSheet<T>({
       opaque: false,
       barrierDismissible: true,
       barrierLabel: barrierLabel,
-      barrierColor: Colors.black.withValues(alpha: 0.28),
+      barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 240),
       reverseTransitionDuration: const Duration(milliseconds: 200),
       pageBuilder: (routeContext, animation, secondaryAnimation) {
@@ -34,9 +34,20 @@ Future<T?> showAppModalBottomSheet<T>({
             Positioned.fill(
               child: FadeTransition(
                 opacity: curved,
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: const ColoredBox(color: Colors.transparent),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => Navigator.of(routeContext).maybePop(),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: ColoredBox(
+                      color: Colors.black.withValues(alpha: 0.28),
+                      child: Semantics(
+                        label: barrierLabel,
+                        button: true,
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

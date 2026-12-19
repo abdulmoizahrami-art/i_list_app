@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:ilist/core/database/app_database.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
+import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/create_edit_shopping_list_page.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/shopping_lists_page.dart';
 import 'package:ilist/features/shopping_lists/presentation/providers/shopping_list_providers.dart';
@@ -80,8 +81,16 @@ void main() {
     expect(find.byType(TextField), findsNothing);
     expect(find.byTooltip(l10n.searchListsHint), findsOneWidget);
     expect(find.byTooltip(l10n.walletOpen), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AppSvgIcon &&
+            widget.assetPath == 'assets/icon/wallet.svg',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
-    final headerRect = tester.getRect(find.byType(ShopingListHeader));
+    final headerRect = tester.getRect(find.byType(ShoppingListHeader));
     await tester.tap(find.byTooltip(l10n.searchListsHint));
     await tester.pumpAndSettle();
 
@@ -207,5 +216,67 @@ void main() {
       expect(cardRect.right, lessThanOrEqualTo(size.width));
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('home header shows wallet icon beside the balance', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('fa'));
+    await tester.pumpWidget(
+      pumpLocalized(
+        const ShoppingListsPage(),
+        overrides: [
+          shoppingListSummariesProvider.overrideWith(
+            (ref) => Stream.value(const <ShoppingListSummary>[]),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip(l10n.walletOpen), findsOneWidget);
+    expect(find.text('۰ ؋'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byTooltip(l10n.walletOpen),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is AppSvgIcon &&
+              widget.assetPath == 'assets/icon/wallet.svg',
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('tapping the sheet barrier closes form sheets', (tester) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('fa'));
+    await tester.pumpWidget(
+      pumpLocalized(
+        const ShoppingListsPage(),
+        overrides: [
+          shoppingListSummariesProvider.overrideWith(
+            (ref) => Stream.value(const <ShoppingListSummary>[]),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip(l10n.sortLists));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.sortNewest), findsOneWidget);
+
+    await tester.tapAt(const Offset(20, 24));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.sortNewest), findsNothing);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('لیست جدیدت را اضافه کن'), findsOneWidget);
+
+    await tester.tapAt(const Offset(20, 24));
+    await tester.pumpAndSettle();
+    expect(find.text('لیست جدیدت را اضافه کن'), findsNothing);
   });
 }
