@@ -122,12 +122,17 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
                             ),
                     ),
                     if (!_searching) ...[
-                      _walletBalanceButton(
-                        tooltip: l10n.walletOpen,
-                        label: widget.walletBalanceLabel,
-                        onPressed: widget.openWallet,
-                        compact: compact || ultraCompact,
-                        ultraCompact: ultraCompact,
+                      SizedBox(
+                        width: 120,
+                        child: Flexible(
+                          child: _walletBalanceButton(
+                            tooltip: l10n.walletOpen,
+                            label: widget.walletBalanceLabel,
+                            onPressed: widget.openWallet,
+                            compact: compact || ultraCompact,
+                            ultraCompact: ultraCompact,
+                          ),
+                        ),
                       ),
                       _headerButton(
                         tooltip: l10n.searchListsHint,
@@ -205,7 +210,7 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
                   ? 72
                   : compact
                   ? 92
-                  : 132,
+                  : 148,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -214,10 +219,10 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
                   tooltip,
                   assetPath: 'assets/icon/wallet.svg',
                   size: ultraCompact
-                      ? 16
+                      ? 17
                       : compact
-                      ? 18
-                      : 20,
+                      ? 19
+                      : 22,
                   color: walletColor,
                 ),
                 SizedBox(
@@ -236,10 +241,10 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
                       color: walletColor,
                       fontWeight: FontWeight.w800,
                       fontSize: ultraCompact
-                          ? 11
+                          ? 10
                           : compact
-                          ? 12
-                          : 14,
+                          ? 11
+                          : 13,
                     ),
                   ),
                 ),

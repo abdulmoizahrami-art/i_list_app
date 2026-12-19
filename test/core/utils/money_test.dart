@@ -15,6 +15,11 @@ void main() {
       expect(Money.tryParse('۱۰.۵'), 1050);
     });
 
+    test('parses comma-separated thousands', () {
+      expect(Money.tryParse('1,250'), 125000);
+      expect(Money.tryParse('۱,۲۵۰.۵۰'), 125050);
+    });
+
     test('rejects empty, negative, and invalid values', () {
       expect(Money.tryParse(''), isNull);
       expect(Money.tryParse('   '), isNull);
@@ -47,6 +52,14 @@ void main() {
       expect(CurrencyFormatter.format(20000), '۲۰۰ ؋');
     });
 
+    test('formats thousands with comma separators', () {
+      expect(CurrencyFormatter.format(4652300), '۴۶,۵۲۳ ؋');
+      expect(
+        CurrencyFormatter.format(125050, persianDigits: false, symbol: 'AFN'),
+        '1,250.50 AFN',
+      );
+    });
+
     test('formats fractional amounts', () {
       expect(
         CurrencyFormatter.format(1050, persianDigits: false, symbol: 'AFN'),
@@ -59,7 +72,7 @@ void main() {
         CurrencyFormatter.format(-5, persianDigits: false, symbol: 'AFN'),
         '-0.05 AFN',
       );
-      expect(CurrencyFormatter.format(-100000), '-۱۰۰۰ ؋');
+      expect(CurrencyFormatter.format(-100000), '-۱,۰۰۰ ؋');
     });
   });
 }

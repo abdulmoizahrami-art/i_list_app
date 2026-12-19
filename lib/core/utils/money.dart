@@ -5,12 +5,12 @@ import 'package:ilist/core/utils/digit_normalizer.dart';
 abstract final class Money {
   static int fromMajorUnits(int major) => major * MoneyConfig.scale;
 
-  /// Parses a user-entered amount such as `200`, `۲۰۰`, or `200.50`.
+  /// Parses a user-entered amount such as `200`, `۲۰۰`, `1,250`, or `200.50`.
   /// Returns null when the input is not a valid non-negative amount.
   static int? tryParse(String raw) {
     final normalized = DigitNormalizer.toWestern(
       raw,
-    ).trim().replaceAll(',', '.').replaceAll(' ', '');
+    ).trim().replaceAll(',', '').replaceAll('٬', '').replaceAll(' ', '');
     if (normalized.isEmpty) return null;
 
     final negative = normalized.startsWith('-');
