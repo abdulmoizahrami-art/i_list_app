@@ -4,15 +4,19 @@ import 'package:go_router/go_router.dart';
 import 'package:ilist/app/theme/app_colors.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/models/wallet_models.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/date_formatter.dart';
 import 'package:ilist/core/widgets/app_back_button.dart';
+import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
+import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/core/widgets/confirm_dialog.dart';
 import 'package:ilist/core/widgets/error_view.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_balance_card.dart';
+import 'package:ilist/features/wallet/presentation/widgets/wallet_currency_sheet.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_form_sheet.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_theme.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_transaction_tile.dart';
@@ -21,10 +25,28 @@ import 'package:ilist/features/wallet/presentation/widgets/wallet_type_sheet.dar
 class WalletPage extends ConsumerWidget {
   const WalletPage({super.key});
 
-  Future<void> _add(BuildContext context) async {
+  Future<void> _add(BuildContext context, WalletCurrency currency) async {
     final type = await WalletTypeSheet.show(context);
     if (type == null || !context.mounted) return;
-    await WalletFormSheet.show(context, type: type);
+    await WalletFormSheet.show(context, type: type, currency: currency);
+  }
+
+  Future<void> _addCurrency(BuildContext context, WidgetRef ref) async {
+    final enabled =
+        ref.read(walletCurrenciesProvider).valueOrNull ??
+        const [WalletCurrency.afn];
+    final available = WalletCurrency.addable
+        .where((currency) => !enabled.contains(currency))
+        .toList();
+    if (available.isEmpty) return;
+
+    final selected = await WalletCurrencySheet.show(
+      context,
+      available: available,
+    );
+    if (selected == null) return;
+    await ref.read(walletRepositoryProvider).addCurrency(selected);
+    await ref.read(walletSelectedCurrencyProvider.notifier).select(selected);
   }
 
   Future<void> _openTransaction(
@@ -37,10 +59,8 @@ class WalletPage extends ConsumerWidget {
       return;
     }
 
-    final action = await showModalBottomSheet<String>(
+    final action = await showAppModalBottomSheet<String>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         return WalletTheme(
           child: Builder(
@@ -59,7 +79,11 @@ class WalletPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.edit_outlined),
+                      leading: AppSvgIcon(
+                        l10n.edit,
+                        assetPath: 'assets/icon/edit.svg',
+                        color: theme.colorScheme.onSurface,
+                      ),
                       title: Text(l10n.edit, style: theme.textTheme.bodyLarge),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadii.md),
@@ -68,8 +92,9 @@ class WalletPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     ListTile(
-                      leading: Icon(
-                        Icons.delete_outline,
+                      leading: AppSvgIcon(
+                        l10n.delete,
+                        assetPath: 'assets/icon/delete.svg',
                         color: theme.colorScheme.error,
                       ),
                       title: Text(
@@ -98,6 +123,7 @@ class WalletPage extends ConsumerWidget {
       await WalletFormSheet.show(
         context,
         type: transaction.type,
+        currency: transaction.currency,
         transaction: transaction,
       );
       return;
@@ -123,6 +149,13 @@ class WalletPage extends ConsumerWidget {
           final snapshot = ref.watch(walletSnapshotProvider);
           final filter = ref.watch(walletFilterProvider);
           final visible = ref.watch(walletBalanceVisibleProvider);
+          final selectedCurrency = ref.watch(walletSelectedCurrencyProvider);
+          final currencies =
+              ref.watch(walletCurrenciesProvider).valueOrNull ??
+              const [WalletCurrency.afn];
+          final canAddCurrency = WalletCurrency.addable.any(
+            (currency) => !currencies.contains(currency),
+          );
 
           return Scaffold(
             appBar: AppBar(
@@ -131,7 +164,7 @@ class WalletPage extends ConsumerWidget {
             ),
             floatingActionButton: FloatingActionButton(
               tooltip: l10n.walletAdd,
-              onPressed: () => _add(context),
+              onPressed: () => _add(context, selectedCurrency),
               child: const Icon(Icons.add),
             ),
             body: snapshot.when(
@@ -154,9 +187,17 @@ class WalletPage extends ConsumerWidget {
                       incomePul: data.incomePul,
                       expensePul: data.expensePul,
                       visible: visible,
+                      currency: data.currency,
+                      currencies: currencies,
                       onToggleVisibility: () => ref
                           .read(walletBalanceVisibleProvider.notifier)
                           .toggle(),
+                      onSelectCurrency: (currency) => ref
+                          .read(walletSelectedCurrencyProvider.notifier)
+                          .select(currency),
+                      onAddCurrency: canAddCurrency
+                          ? () => _addCurrency(context, ref)
+                          : null,
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Row(
@@ -171,6 +212,7 @@ class WalletPage extends ConsumerWidget {
                             onPressed: () => WalletFormSheet.show(
                               context,
                               type: WalletTransactionType.income,
+                              currency: selectedCurrency,
                             ),
                             icon: const Icon(Icons.south_west),
                             label: Text(l10n.walletIncome),
@@ -188,6 +230,7 @@ class WalletPage extends ConsumerWidget {
                             onPressed: () => WalletFormSheet.show(
                               context,
                               type: WalletTransactionType.expense,
+                              currency: selectedCurrency,
                             ),
                             icon: const Icon(Icons.north_east),
                             label: Text(l10n.walletExpense),
@@ -314,6 +357,9 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FilterChip(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.md),
+      ),
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),

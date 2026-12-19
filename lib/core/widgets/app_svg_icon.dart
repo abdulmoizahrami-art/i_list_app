@@ -5,12 +5,15 @@ class AppSvgIcon extends StatelessWidget {
   final String assetPath;
   final double size;
   final Color? color;
+  final bool tint;
 
-  const AppSvgIcon(String s, {
+  const AppSvgIcon(
+    String s, {
     super.key,
     required this.assetPath,
     this.size = 24,
     this.color,
+    this.tint = true,
   });
 
   @override
@@ -24,7 +27,7 @@ class AppSvgIcon extends StatelessWidget {
       assetPath,
       width: size,
       height: size,
-      colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+      colorFilter: tint ? ColorFilter.mode(iconColor, BlendMode.srcIn) : null,
     );
   }
 }

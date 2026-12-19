@@ -98,5 +98,10 @@
   "walletShoppingExpense": "خرید",
   "walletDeleteTitle": "معامله حذف شود؟",
   "walletDeleteBody": "این معامله از کیف پول حذف می‌شود.",
-  "walletChooseType": "چه چیزی می‌خواهید اضافه کنید؟"
+  "walletChooseType": "چه چیزی می‌خواهید اضافه کنید؟",
+  "walletAddCurrency": "افزودن ارز",
+  "walletChooseCurrency": "کدام ارز را اضافه می‌کنید؟",
+  "walletCurrencyUsd": "دالر امریکایی",
+  "walletCurrencyIrr": "ریال ایران",
+  "walletCurrencyAfn": "افغانی"
 }

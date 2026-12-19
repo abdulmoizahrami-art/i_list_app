@@ -4,6 +4,7 @@ import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/models/wallet_models.dart';
 import 'package:ilist/core/widgets/app_back_button.dart';
+import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_theme.dart';
 
@@ -11,10 +12,8 @@ class WalletTypeSheet extends StatelessWidget {
   const WalletTypeSheet({super.key});
 
   static Future<WalletTransactionType?> show(BuildContext context) {
-    return showModalBottomSheet<WalletTransactionType>(
+    return showAppModalBottomSheet<WalletTransactionType>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => const WalletTheme(child: WalletTypeSheet()),
     );
   }

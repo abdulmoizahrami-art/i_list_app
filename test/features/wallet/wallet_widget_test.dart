@@ -2,27 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ilist/app/theme/app_theme.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/models/wallet_models.dart';
+import 'package:ilist/core/widgets/shamsi_date_picker.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/shopping_lists_page.dart';
 import 'package:ilist/features/shopping_lists/presentation/providers/shopping_list_providers.dart';
 import 'package:ilist/features/wallet/presentation/pages/wallet_page.dart';
 import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
+import 'package:ilist/features/wallet/presentation/widgets/wallet_form_sheet.dart';
+import 'package:ilist/features/wallet/presentation/widgets/wallet_theme.dart';
 import 'package:ilist/l10n/app_localizations.dart';
 
-
 void main() {
-  testWidgets('wallet page shows balance, filters, and history', (tester) async {
+  testWidgets('wallet page shows balance, filters, and history', (
+    tester,
+  ) async {
     final l10n = await AppLocalizations.delegate.load(const Locale('fa'));
     final now = DateTime(2026, 8, 26);
     final router = GoRouter(
-      routes: [
-        GoRoute(path: '/', builder: (_, _) => const WalletPage()),
-      ],
+      routes: [GoRoute(path: '/', builder: (_, _) => const WalletPage())],
     );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          walletCurrenciesProvider.overrideWith(
+            (ref) => Stream.value(const [WalletCurrency.afn]),
+          ),
           walletSnapshotProvider.overrideWith(
             (ref) => Stream.value(
               WalletSnapshot(
@@ -82,6 +89,9 @@ void main() {
           shoppingListSummariesProvider.overrideWith(
             (ref) => Stream.value(const <ShoppingListSummary>[]),
           ),
+          walletCurrenciesProvider.overrideWith(
+            (ref) => Stream.value(const [WalletCurrency.afn]),
+          ),
           walletSnapshotProvider.overrideWith(
             (ref) => Stream.value(
               const WalletSnapshot(
@@ -109,4 +119,57 @@ void main() {
     expect(find.text(l10n.walletTitle), findsOneWidget);
     expect(find.text(l10n.walletEmptyTitle), findsOneWidget);
   });
+
+  testWidgets(
+    'wallet form uses app font and opens date picker without overflow',
+    (tester) async {
+      final overflows = <String>[];
+      final oldOnError = FlutterError.onError;
+      FlutterError.onError = (details) {
+        final message = details.exceptionAsString();
+        if (message.contains('overflowed')) {
+          overflows.add(message);
+        }
+        oldOnError?.call(details);
+      };
+      addTearDown(() => FlutterError.onError = oldOnError);
+
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final l10n = await AppLocalizations.delegate.load(const Locale('fa'));
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('fa'),
+            theme: AppTheme.light(),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: const WalletTheme(
+              child: WalletFormSheet(type: WalletTransactionType.expense),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final titleContext = tester.element(find.text(l10n.walletAddExpense));
+      expect(
+        Theme.of(titleContext).textTheme.titleLarge?.fontFamily,
+        'Qs_Iranyekan',
+      );
+      expect(
+        DefaultTextStyle.of(titleContext).style.fontFamily,
+        'Qs_Iranyekan',
+      );
+
+      await tester.tap(find.byIcon(Icons.calendar_today_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ShamsiDatePickerDialog), findsOneWidget);
+      expect(find.byType(DropdownButtonFormField<int>), findsNWidgets(3));
+      expect(overflows, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -98,5 +98,10 @@
   "walletShoppingExpense": "Shopping",
   "walletDeleteTitle": "Delete transaction?",
   "walletDeleteBody": "This transaction will be removed from your wallet.",
-  "walletChooseType": "What do you want to add?"
+  "walletChooseType": "What do you want to add?",
+  "walletAddCurrency": "Add currency",
+  "walletChooseCurrency": "Which currency do you want to add?",
+  "walletCurrencyUsd": "US Dollar",
+  "walletCurrencyIrr": "Iranian Rial",
+  "walletCurrencyAfn": "Afghani"
 }

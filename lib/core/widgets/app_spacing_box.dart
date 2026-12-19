@@ -12,7 +12,6 @@ class AppSpacingBox {
   static const xlw = SizedBox(width: AppSpacing.xl);
 }
 
-
 class Rounds {
   static BorderRadius sr = BorderRadius.circular(12);
 }

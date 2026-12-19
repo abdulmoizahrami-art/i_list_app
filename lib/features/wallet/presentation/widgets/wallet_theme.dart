@@ -12,7 +12,10 @@ class WalletTheme extends StatelessWidget {
     return Theme(
       data: theme,
       child: DefaultTextStyle(
-        style: theme.textTheme.bodyMedium ?? const TextStyle(),
+        style: (theme.textTheme.bodyLarge ?? const TextStyle()).copyWith(
+          color: theme.colorScheme.onSurface,
+          fontFamily: 'Qs_Iranyekan',
+        ),
         child: child,
       ),
     );

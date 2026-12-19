@@ -297,4 +297,19 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get walletChooseType => 'چه چیزی می‌خواهید اضافه کنید؟';
+
+  @override
+  String get walletAddCurrency => 'افزودن ارز';
+
+  @override
+  String get walletChooseCurrency => 'کدام ارز را اضافه می‌کنید؟';
+
+  @override
+  String get walletCurrencyUsd => 'دالر امریکایی';
+
+  @override
+  String get walletCurrencyIrr => 'ریال ایران';
+
+  @override
+  String get walletCurrencyAfn => 'افغانی';
 }

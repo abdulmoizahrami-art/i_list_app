@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 
 class IText extends StatelessWidget {
-  const IText(
-    this.text, {
-    super.key,
-    this.style,
-    this.maxLines,
-    this.overflow,
-  });
+  const IText(this.text, {super.key, this.style, this.maxLines, this.overflow});
 
   final String text;
   final TextStyle? style;

@@ -4,6 +4,7 @@ import 'package:ilist/core/database/daos/shopping_list_dao.dart';
 import 'package:ilist/core/database/daos/wallet_transaction_dao.dart';
 import 'package:ilist/core/database/tables/shopping_items.dart';
 import 'package:ilist/core/database/tables/shopping_lists.dart';
+import 'package:ilist/core/database/tables/wallet_currencies.dart';
 import 'package:ilist/core/database/tables/wallet_transactions.dart';
 import 'package:ilist/core/utils/app_log.dart';
 
@@ -12,7 +13,7 @@ import 'connection/connection.dart' as connection;
 part 'app_database.g.dart';
 
 @DriftDatabase(
-  tables: [ShoppingLists, ShoppingItems, WalletTransactions],
+  tables: [ShoppingLists, ShoppingItems, WalletTransactions, WalletCurrencies],
   daos: [ShoppingListDao, ShoppingItemDao, WalletTransactionDao],
 )
 class AppDatabase extends _$AppDatabase {
@@ -25,7 +26,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration {
@@ -66,12 +67,24 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(walletTransactions);
           await _backfillShoppingExpenses();
         }
+
+        if (from < 6) {
+          // Version 5 created wallet_transactions before the currency column.
+          // Fresh v5 tables created above already include currency.
+          if (from >= 5) {
+            await m.addColumn(walletTransactions, walletTransactions.currency);
+          }
+          await m.createTable(walletCurrencies);
+          await _ensureDefaultCurrency();
+        }
       },
 
       beforeOpen: (OpeningDetails details) async {
         await customStatement('PRAGMA foreign_keys = ON');
 
         await _ensureTables();
+        await _ensureWalletSchema();
+        await _ensureDefaultCurrency();
 
         AppLog.info(
           AppLog.database,
@@ -107,16 +120,46 @@ class AppDatabase extends _$AppDatabase {
     }
   }
 
+  Future<void> _ensureWalletSchema() async {
+    final currencyTable = await customSelect(
+      "SELECT name FROM sqlite_master "
+      "WHERE type = 'table' AND name = 'wallet_currencies'",
+    ).get();
+    if (currencyTable.isEmpty) {
+      await Migrator(this).createTable(walletCurrencies);
+    }
+
+    final columns = await customSelect(
+      'PRAGMA table_info(wallet_transactions)',
+    ).get();
+    final hasCurrency = columns.any(
+      (row) => row.read<String>('name') == 'currency',
+    );
+    if (!hasCurrency) {
+      await Migrator(
+        this,
+      ).addColumn(walletTransactions, walletTransactions.currency);
+    }
+  }
+
+  Future<void> _ensureDefaultCurrency() async {
+    await into(walletCurrencies).insert(
+      WalletCurrenciesCompanion.insert(code: 'AFN', createdAt: DateTime.now()),
+      mode: InsertMode.insertOrIgnore,
+    );
+  }
+
   Future<void> _backfillShoppingExpenses() async {
     await customStatement('''
 INSERT OR IGNORE INTO wallet_transactions (
-  id, type, amount_pul, title, note, occurred_at, created_at, updated_at,
+  id, type, amount_pul, currency, title, note, occurred_at, created_at, updated_at,
   source, shopping_item_id, shopping_list_id
 )
 SELECT
   'shop-' || shopping_items.id,
   'expense',
   shopping_items.price * shopping_items.quantity,
+  'AFN',
   shopping_items.name,
   shopping_lists.name,
   shopping_items.created_at,

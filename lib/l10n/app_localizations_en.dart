@@ -298,4 +298,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletChooseType => 'What do you want to add?';
+
+  @override
+  String get walletAddCurrency => 'Add currency';
+
+  @override
+  String get walletChooseCurrency => 'Which currency do you want to add?';
+
+  @override
+  String get walletCurrencyUsd => 'US Dollar';
+
+  @override
+  String get walletCurrencyIrr => 'Iranian Rial';
+
+  @override
+  String get walletCurrencyAfn => 'Afghani';
 }

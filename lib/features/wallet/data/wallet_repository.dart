@@ -1,31 +1,39 @@
 import 'package:drift/drift.dart';
 import 'package:ilist/core/database/app_database.dart';
 import 'package:ilist/core/database/daos/wallet_transaction_dao.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/models/wallet_models.dart';
 import 'package:ilist/core/utils/app_log.dart';
 import 'package:ilist/core/utils/money.dart';
 import 'package:uuid/uuid.dart';
 
 class WalletRepository {
-  WalletRepository({
-    required WalletTransactionDao walletDao,
-    Uuid? uuid,
-  }) : _walletDao = walletDao,
-       _uuid = uuid ?? const Uuid();
+  WalletRepository({required WalletTransactionDao walletDao, Uuid? uuid})
+    : _walletDao = walletDao,
+      _uuid = uuid ?? const Uuid();
 
   final WalletTransactionDao _walletDao;
   final Uuid _uuid;
 
   Stream<List<WalletTransaction>> watchTransactions({
     WalletHistoryFilter filter = WalletHistoryFilter.all,
+    WalletCurrency currency = WalletCurrency.afn,
   }) {
-    return _walletDao.watchAll(filter: filter);
+    return _walletDao.watchAll(filter: filter, currency: currency);
+  }
+
+  Stream<List<WalletCurrency>> watchCurrencies() =>
+      _walletDao.watchCurrencies();
+
+  Future<void> addCurrency(WalletCurrency currency) {
+    return _walletDao.addCurrency(currency);
   }
 
   Stream<WalletSnapshot> watchSnapshot({
     WalletHistoryFilter filter = WalletHistoryFilter.all,
+    WalletCurrency currency = WalletCurrency.afn,
   }) {
-    return _walletDao.watchAll().map((all) {
+    return _walletDao.watchAll(currency: currency).map((all) {
       var income = 0;
       var expense = 0;
       for (final tx in all) {
@@ -45,6 +53,7 @@ class WalletRepository {
         incomePul: income,
         expensePul: expense,
         transactions: filtered,
+        currency: currency,
       );
     });
   }
@@ -59,6 +68,7 @@ class WalletRepository {
     required String title,
     String? note,
     required DateTime occurredAt,
+    WalletCurrency currency = WalletCurrency.afn,
   }) async {
     _validate(amountPul: amountPul, title: title);
     final now = DateTime.now();
@@ -68,6 +78,7 @@ class WalletRepository {
         id: id,
         type: type.name,
         amountPul: amountPul,
+        currency: Value(currency.code),
         title: title.trim(),
         note: Value(_emptyToNull(note)),
         occurredAt: occurredAt,
@@ -138,6 +149,7 @@ class WalletRepository {
           id: 'shop-$itemId',
           type: WalletTransactionType.expense.name,
           amountPul: amount,
+          currency: const Value('AFN'),
           title: itemName.trim(),
           note: Value(listName),
           occurredAt: occurredAt,
@@ -176,7 +188,11 @@ class WalletRepository {
       throw ArgumentError('Title cannot be empty');
     }
     if (amountPul <= 0) {
-      throw ArgumentError.value(amountPul, 'amountPul', 'must be greater than 0');
+      throw ArgumentError.value(
+        amountPul,
+        'amountPul',
+        'must be greater than 0',
+      );
     }
   }
 

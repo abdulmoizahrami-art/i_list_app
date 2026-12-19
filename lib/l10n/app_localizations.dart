@@ -649,6 +649,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What do you want to add?'**
   String get walletChooseType;
+
+  /// No description provided for @walletAddCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Add currency'**
+  String get walletAddCurrency;
+
+  /// No description provided for @walletChooseCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Which currency do you want to add?'**
+  String get walletChooseCurrency;
+
+  /// No description provided for @walletCurrencyUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'US Dollar'**
+  String get walletCurrencyUsd;
+
+  /// No description provided for @walletCurrencyIrr.
+  ///
+  /// In en, this message translates to:
+  /// **'Iranian Rial'**
+  String get walletCurrencyIrr;
+
+  /// No description provided for @walletCurrencyAfn.
+  ///
+  /// In en, this message translates to:
+  /// **'Afghani'**
+  String get walletCurrencyAfn;
 }
 
 class _AppLocalizationsDelegate

@@ -26,7 +26,7 @@ class IButton extends StatelessWidget {
         backgroundColor: WidgetStatePropertyAll(
           Theme.of(context).colorScheme.primary,
         ),
-        
+
         shape: WidgetStatePropertyAll(
           OutlinedBorder.lerp(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

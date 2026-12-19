@@ -1053,6 +1053,18 @@ class $WalletTransactionsTable extends WalletTransactions
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('AFN'),
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
@@ -1146,6 +1158,7 @@ class $WalletTransactionsTable extends WalletTransactions
     id,
     type,
     amountPul,
+    currency,
     title,
     note,
     occurredAt,
@@ -1187,6 +1200,12 @@ class $WalletTransactionsTable extends WalletTransactions
       );
     } else if (isInserting) {
       context.missing(_amountPulMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
     }
     if (data.containsKey('title')) {
       context.handle(
@@ -1273,6 +1292,10 @@ class $WalletTransactionsTable extends WalletTransactions
         DriftSqlType.int,
         data['${effectivePrefix}amount_pul'],
       )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
       title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}title'],
@@ -1319,6 +1342,7 @@ class WalletTransactionRow extends DataClass
   final String id;
   final String type;
   final int amountPul;
+  final String currency;
   final String title;
   final String? note;
   final DateTime occurredAt;
@@ -1331,6 +1355,7 @@ class WalletTransactionRow extends DataClass
     required this.id,
     required this.type,
     required this.amountPul,
+    required this.currency,
     required this.title,
     this.note,
     required this.occurredAt,
@@ -1346,6 +1371,7 @@ class WalletTransactionRow extends DataClass
     map['id'] = Variable<String>(id);
     map['type'] = Variable<String>(type);
     map['amount_pul'] = Variable<int>(amountPul);
+    map['currency'] = Variable<String>(currency);
     map['title'] = Variable<String>(title);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
@@ -1368,6 +1394,7 @@ class WalletTransactionRow extends DataClass
       id: Value(id),
       type: Value(type),
       amountPul: Value(amountPul),
+      currency: Value(currency),
       title: Value(title),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       occurredAt: Value(occurredAt),
@@ -1392,6 +1419,7 @@ class WalletTransactionRow extends DataClass
       id: serializer.fromJson<String>(json['id']),
       type: serializer.fromJson<String>(json['type']),
       amountPul: serializer.fromJson<int>(json['amountPul']),
+      currency: serializer.fromJson<String>(json['currency']),
       title: serializer.fromJson<String>(json['title']),
       note: serializer.fromJson<String?>(json['note']),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
@@ -1409,6 +1437,7 @@ class WalletTransactionRow extends DataClass
       'id': serializer.toJson<String>(id),
       'type': serializer.toJson<String>(type),
       'amountPul': serializer.toJson<int>(amountPul),
+      'currency': serializer.toJson<String>(currency),
       'title': serializer.toJson<String>(title),
       'note': serializer.toJson<String?>(note),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
@@ -1424,6 +1453,7 @@ class WalletTransactionRow extends DataClass
     String? id,
     String? type,
     int? amountPul,
+    String? currency,
     String? title,
     Value<String?> note = const Value.absent(),
     DateTime? occurredAt,
@@ -1436,6 +1466,7 @@ class WalletTransactionRow extends DataClass
     id: id ?? this.id,
     type: type ?? this.type,
     amountPul: amountPul ?? this.amountPul,
+    currency: currency ?? this.currency,
     title: title ?? this.title,
     note: note.present ? note.value : this.note,
     occurredAt: occurredAt ?? this.occurredAt,
@@ -1454,6 +1485,7 @@ class WalletTransactionRow extends DataClass
       id: data.id.present ? data.id.value : this.id,
       type: data.type.present ? data.type.value : this.type,
       amountPul: data.amountPul.present ? data.amountPul.value : this.amountPul,
+      currency: data.currency.present ? data.currency.value : this.currency,
       title: data.title.present ? data.title.value : this.title,
       note: data.note.present ? data.note.value : this.note,
       occurredAt: data.occurredAt.present
@@ -1477,6 +1509,7 @@ class WalletTransactionRow extends DataClass
           ..write('id: $id, ')
           ..write('type: $type, ')
           ..write('amountPul: $amountPul, ')
+          ..write('currency: $currency, ')
           ..write('title: $title, ')
           ..write('note: $note, ')
           ..write('occurredAt: $occurredAt, ')
@@ -1494,6 +1527,7 @@ class WalletTransactionRow extends DataClass
     id,
     type,
     amountPul,
+    currency,
     title,
     note,
     occurredAt,
@@ -1510,6 +1544,7 @@ class WalletTransactionRow extends DataClass
           other.id == this.id &&
           other.type == this.type &&
           other.amountPul == this.amountPul &&
+          other.currency == this.currency &&
           other.title == this.title &&
           other.note == this.note &&
           other.occurredAt == this.occurredAt &&
@@ -1525,6 +1560,7 @@ class WalletTransactionsCompanion
   final Value<String> id;
   final Value<String> type;
   final Value<int> amountPul;
+  final Value<String> currency;
   final Value<String> title;
   final Value<String?> note;
   final Value<DateTime> occurredAt;
@@ -1538,6 +1574,7 @@ class WalletTransactionsCompanion
     this.id = const Value.absent(),
     this.type = const Value.absent(),
     this.amountPul = const Value.absent(),
+    this.currency = const Value.absent(),
     this.title = const Value.absent(),
     this.note = const Value.absent(),
     this.occurredAt = const Value.absent(),
@@ -1552,6 +1589,7 @@ class WalletTransactionsCompanion
     required String id,
     required String type,
     required int amountPul,
+    this.currency = const Value.absent(),
     required String title,
     this.note = const Value.absent(),
     required DateTime occurredAt,
@@ -1573,6 +1611,7 @@ class WalletTransactionsCompanion
     Expression<String>? id,
     Expression<String>? type,
     Expression<int>? amountPul,
+    Expression<String>? currency,
     Expression<String>? title,
     Expression<String>? note,
     Expression<DateTime>? occurredAt,
@@ -1587,6 +1626,7 @@ class WalletTransactionsCompanion
       if (id != null) 'id': id,
       if (type != null) 'type': type,
       if (amountPul != null) 'amount_pul': amountPul,
+      if (currency != null) 'currency': currency,
       if (title != null) 'title': title,
       if (note != null) 'note': note,
       if (occurredAt != null) 'occurred_at': occurredAt,
@@ -1603,6 +1643,7 @@ class WalletTransactionsCompanion
     Value<String>? id,
     Value<String>? type,
     Value<int>? amountPul,
+    Value<String>? currency,
     Value<String>? title,
     Value<String?>? note,
     Value<DateTime>? occurredAt,
@@ -1617,6 +1658,7 @@ class WalletTransactionsCompanion
       id: id ?? this.id,
       type: type ?? this.type,
       amountPul: amountPul ?? this.amountPul,
+      currency: currency ?? this.currency,
       title: title ?? this.title,
       note: note ?? this.note,
       occurredAt: occurredAt ?? this.occurredAt,
@@ -1640,6 +1682,9 @@ class WalletTransactionsCompanion
     }
     if (amountPul.present) {
       map['amount_pul'] = Variable<int>(amountPul.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
@@ -1677,6 +1722,7 @@ class WalletTransactionsCompanion
           ..write('id: $id, ')
           ..write('type: $type, ')
           ..write('amountPul: $amountPul, ')
+          ..write('currency: $currency, ')
           ..write('title: $title, ')
           ..write('note: $note, ')
           ..write('occurredAt: $occurredAt, ')
@@ -1691,6 +1737,223 @@ class WalletTransactionsCompanion
   }
 }
 
+class $WalletCurrenciesTable extends WalletCurrencies
+    with TableInfo<$WalletCurrenciesTable, WalletCurrencyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WalletCurrenciesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [code, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'wallet_currencies';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WalletCurrencyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {code};
+  @override
+  WalletCurrencyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WalletCurrencyRow(
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WalletCurrenciesTable createAlias(String alias) {
+    return $WalletCurrenciesTable(attachedDatabase, alias);
+  }
+}
+
+class WalletCurrencyRow extends DataClass
+    implements Insertable<WalletCurrencyRow> {
+  final String code;
+  final DateTime createdAt;
+  const WalletCurrencyRow({required this.code, required this.createdAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['code'] = Variable<String>(code);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  WalletCurrenciesCompanion toCompanion(bool nullToAbsent) {
+    return WalletCurrenciesCompanion(
+      code: Value(code),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory WalletCurrencyRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WalletCurrencyRow(
+      code: serializer.fromJson<String>(json['code']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'code': serializer.toJson<String>(code),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  WalletCurrencyRow copyWith({String? code, DateTime? createdAt}) =>
+      WalletCurrencyRow(
+        code: code ?? this.code,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  WalletCurrencyRow copyWithCompanion(WalletCurrenciesCompanion data) {
+    return WalletCurrencyRow(
+      code: data.code.present ? data.code.value : this.code,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletCurrencyRow(')
+          ..write('code: $code, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(code, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WalletCurrencyRow &&
+          other.code == this.code &&
+          other.createdAt == this.createdAt);
+}
+
+class WalletCurrenciesCompanion extends UpdateCompanion<WalletCurrencyRow> {
+  final Value<String> code;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const WalletCurrenciesCompanion({
+    this.code = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WalletCurrenciesCompanion.insert({
+    required String code,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : code = Value(code),
+       createdAt = Value(createdAt);
+  static Insertable<WalletCurrencyRow> custom({
+    Expression<String>? code,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (code != null) 'code': code,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WalletCurrenciesCompanion copyWith({
+    Value<String>? code,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return WalletCurrenciesCompanion(
+      code: code ?? this.code,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletCurrenciesCompanion(')
+          ..write('code: $code, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1698,6 +1961,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ShoppingItemsTable shoppingItems = $ShoppingItemsTable(this);
   late final $WalletTransactionsTable walletTransactions =
       $WalletTransactionsTable(this);
+  late final $WalletCurrenciesTable walletCurrencies = $WalletCurrenciesTable(
+    this,
+  );
   late final ShoppingListDao shoppingListDao = ShoppingListDao(
     this as AppDatabase,
   );
@@ -1715,6 +1981,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     shoppingLists,
     shoppingItems,
     walletTransactions,
+    walletCurrencies,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2708,6 +2975,7 @@ typedef $$WalletTransactionsTableCreateCompanionBuilder =
       required String id,
       required String type,
       required int amountPul,
+      Value<String> currency,
       required String title,
       Value<String?> note,
       required DateTime occurredAt,
@@ -2723,6 +2991,7 @@ typedef $$WalletTransactionsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> type,
       Value<int> amountPul,
+      Value<String> currency,
       Value<String> title,
       Value<String?> note,
       Value<DateTime> occurredAt,
@@ -2813,6 +3082,11 @@ class $$WalletTransactionsTableFilterComposer
 
   ColumnFilters<int> get amountPul => $composableBuilder(
     column: $table.amountPul,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2917,6 +3191,11 @@ class $$WalletTransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get title => $composableBuilder(
     column: $table.title,
     builder: (column) => ColumnOrderings(column),
@@ -3011,6 +3290,9 @@ class $$WalletTransactionsTableAnnotationComposer
 
   GeneratedColumn<int> get amountPul =>
       $composableBuilder(column: $table.amountPul, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
@@ -3115,6 +3397,7 @@ class $$WalletTransactionsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<int> amountPul = const Value.absent(),
+                Value<String> currency = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
@@ -3128,6 +3411,7 @@ class $$WalletTransactionsTableTableManager
                 id: id,
                 type: type,
                 amountPul: amountPul,
+                currency: currency,
                 title: title,
                 note: note,
                 occurredAt: occurredAt,
@@ -3143,6 +3427,7 @@ class $$WalletTransactionsTableTableManager
                 required String id,
                 required String type,
                 required int amountPul,
+                Value<String> currency = const Value.absent(),
                 required String title,
                 Value<String?> note = const Value.absent(),
                 required DateTime occurredAt,
@@ -3156,6 +3441,7 @@ class $$WalletTransactionsTableTableManager
                 id: id,
                 type: type,
                 amountPul: amountPul,
+                currency: currency,
                 title: title,
                 note: note,
                 occurredAt: occurredAt,
@@ -3251,6 +3537,159 @@ typedef $$WalletTransactionsTableProcessedTableManager =
       WalletTransactionRow,
       PrefetchHooks Function({bool shoppingItemId, bool shoppingListId})
     >;
+typedef $$WalletCurrenciesTableCreateCompanionBuilder =
+    WalletCurrenciesCompanion Function({
+      required String code,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$WalletCurrenciesTableUpdateCompanionBuilder =
+    WalletCurrenciesCompanion Function({
+      Value<String> code,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$WalletCurrenciesTableFilterComposer
+    extends Composer<_$AppDatabase, $WalletCurrenciesTable> {
+  $$WalletCurrenciesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WalletCurrenciesTableOrderingComposer
+    extends Composer<_$AppDatabase, $WalletCurrenciesTable> {
+  $$WalletCurrenciesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WalletCurrenciesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WalletCurrenciesTable> {
+  $$WalletCurrenciesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$WalletCurrenciesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WalletCurrenciesTable,
+          WalletCurrencyRow,
+          $$WalletCurrenciesTableFilterComposer,
+          $$WalletCurrenciesTableOrderingComposer,
+          $$WalletCurrenciesTableAnnotationComposer,
+          $$WalletCurrenciesTableCreateCompanionBuilder,
+          $$WalletCurrenciesTableUpdateCompanionBuilder,
+          (
+            WalletCurrencyRow,
+            BaseReferences<
+              _$AppDatabase,
+              $WalletCurrenciesTable,
+              WalletCurrencyRow
+            >,
+          ),
+          WalletCurrencyRow,
+          PrefetchHooks Function()
+        > {
+  $$WalletCurrenciesTableTableManager(
+    _$AppDatabase db,
+    $WalletCurrenciesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WalletCurrenciesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WalletCurrenciesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WalletCurrenciesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> code = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WalletCurrenciesCompanion(
+                code: code,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String code,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WalletCurrenciesCompanion.insert(
+                code: code,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WalletCurrenciesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WalletCurrenciesTable,
+      WalletCurrencyRow,
+      $$WalletCurrenciesTableFilterComposer,
+      $$WalletCurrenciesTableOrderingComposer,
+      $$WalletCurrenciesTableAnnotationComposer,
+      $$WalletCurrenciesTableCreateCompanionBuilder,
+      $$WalletCurrenciesTableUpdateCompanionBuilder,
+      (
+        WalletCurrencyRow,
+        BaseReferences<
+          _$AppDatabase,
+          $WalletCurrenciesTable,
+          WalletCurrencyRow
+        >,
+      ),
+      WalletCurrencyRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3261,4 +3700,6 @@ class $AppDatabaseManager {
       $$ShoppingItemsTableTableManager(_db, _db.shoppingItems);
   $$WalletTransactionsTableTableManager get walletTransactions =>
       $$WalletTransactionsTableTableManager(_db, _db.walletTransactions);
+  $$WalletCurrenciesTableTableManager get walletCurrencies =>
+      $$WalletCurrenciesTableTableManager(_db, _db.walletCurrencies);
 }

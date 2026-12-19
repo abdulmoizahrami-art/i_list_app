@@ -39,6 +39,19 @@ void main() {
     expect(find.text(l10n.nameRequired), findsOneWidget);
   });
 
+  testWidgets('create list form keeps space between title and fields', (
+    tester,
+  ) async {
+    await tester.pumpWidget(pumpLocalized(const CreateEditShoppingListPage()));
+    await tester.pumpAndSettle();
+
+    final titleBottom = tester.getBottomLeft(
+      find.text('لیست جدیدت را اضافه کن'),
+    );
+    final fieldTop = tester.getTopLeft(find.byType(TextFormField).first);
+    expect(fieldTop.dy - titleBottom.dy, greaterThan(12));
+  });
+
   testWidgets('inline search stays usable on a narrow, scaled header', (
     tester,
   ) async {

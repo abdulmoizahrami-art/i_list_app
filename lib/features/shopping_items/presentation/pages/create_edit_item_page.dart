@@ -593,10 +593,11 @@ class _ItemImageEditor extends StatelessWidget {
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.add_photo_alternate_outlined,
+                        AppSvgIcon(
+                          l10n.addImage,
+                          assetPath: 'assets/icon/galary.svg',
                           size: 42,
-                          color: theme.colorScheme.primary,
+                          tint: false,
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -629,7 +630,7 @@ class _ItemImageEditor extends StatelessWidget {
               const SizedBox(width: 18),
               _ImageActionButton(
                 tooltip: l10n.removeImage,
-                icon: Icons.delete_outline,
+                assetPath: 'assets/icon/delete.svg',
                 onPressed: onRemove!,
               ),
             ],
@@ -644,14 +645,12 @@ class _ImageActionButton extends StatelessWidget {
   const _ImageActionButton({
     required this.tooltip,
     required this.onPressed,
-    this.assetPath,
-    this.icon,
+    required this.assetPath,
   });
 
   final String tooltip;
   final VoidCallback onPressed;
-  final String? assetPath;
-  final IconData? icon;
+  final String assetPath;
 
   @override
   Widget build(BuildContext context) {
@@ -665,9 +664,7 @@ class _ImageActionButton extends StatelessWidget {
         foregroundColor: color,
         minimumSize: const Size(52, 52),
       ),
-      icon: assetPath != null
-          ? AppSvgIcon(tooltip, assetPath: assetPath!, size: 26, color: color)
-          : Icon(icon, color: color),
+      icon: AppSvgIcon(tooltip, assetPath: assetPath, size: 26, color: color),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/app_log.dart';
+import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/confirm_dialog.dart';
 import 'package:ilist/core/widgets/error_view.dart';
 import 'package:ilist/features/shopping_items/presentation/pages/create_edit_item_page.dart';
@@ -18,13 +19,8 @@ class ShoppingListDetailsItems extends ConsumerWidget {
   final String listId;
 
   void _showItemSheet(BuildContext context, {String? itemId}) {
-    showModalBottomSheet<void>(
+    showAppModalBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black54,
-      isDismissible: true,
-      enableDrag: true,
       builder: (sheetContext) {
         return CreateEditItemPage(listId: listId, itemId: itemId);
       },

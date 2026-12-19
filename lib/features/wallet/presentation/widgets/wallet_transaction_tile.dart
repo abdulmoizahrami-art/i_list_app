@@ -91,7 +91,7 @@ class WalletTransactionTile extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
-                  '$sign${CurrencyFormatter.format(transaction.amountPul)}',
+                  '$sign${CurrencyFormatter.format(transaction.amountPul, symbol: transaction.currency.symbol)}',
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: accent,
                     fontWeight: FontWeight.w800,

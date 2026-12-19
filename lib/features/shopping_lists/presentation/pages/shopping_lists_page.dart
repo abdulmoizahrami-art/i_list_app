@@ -6,9 +6,12 @@ import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
 import 'package:ilist/core/utils/app_log.dart';
+import 'package:ilist/core/utils/currency_formatter.dart';
+import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/error_view.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shoping_list_header.dart';
+import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:ilist/l10n/app_localizations.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/create_edit_shopping_list_page.dart';
 import 'package:ilist/features/shopping_lists/presentation/providers/shopping_list_providers.dart';
@@ -40,13 +43,9 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
     final l10n = context.l10n;
     final current = ref.read(listSortProvider);
 
-    final selected = await showModalBottomSheet<ShoppingListSort>(
+    final selected = await showAppModalBottomSheet<ShoppingListSort>(
       context: context,
-      isScrollControlled: true,
       useRootNavigator: true,
-      useSafeArea: false,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black54,
       builder: (sheetContext) {
         return Directionality(
           textDirection: Directionality.of(context),
@@ -195,6 +194,17 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final lists = ref.watch(shoppingListSummariesProvider);
+    final wallet = ref.watch(walletSnapshotProvider);
+    final visible = ref.watch(walletBalanceVisibleProvider);
+    final balanceLabel = wallet.maybeWhen(
+      data: (snapshot) => visible
+          ? CurrencyFormatter.format(
+              snapshot.balancePul,
+              symbol: snapshot.currency.symbol,
+            )
+          : '••••',
+      orElse: () => CurrencyFormatter.format(0),
+    );
 
     return Scaffold(
       appBar: PreferredSize(
@@ -207,6 +217,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
           toggleSearch: _toggleSearch,
           hideSearch: _hideSearch,
           openWallet: () => context.push('/wallet'),
+          walletBalanceLabel: balanceLabel,
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,

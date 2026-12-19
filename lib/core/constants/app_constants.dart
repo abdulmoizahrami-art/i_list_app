@@ -76,6 +76,7 @@ abstract final class AppPadding {
 /// Shared preference keys.
 abstract final class PrefKeys {
   static const String onboardingComplete = 'onboarding_complete';
+  static const String walletCurrency = 'wallet_currency';
 }
 
 /// Currency configuration.

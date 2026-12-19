@@ -7,6 +7,7 @@ import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/app_log.dart';
 import 'package:ilist/core/utils/money.dart';
 import 'package:ilist/core/widgets/app_back_button.dart';
+import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 
 import 'controllers/shopping_list_form_controller.dart';
@@ -21,15 +22,8 @@ class CreateEditShoppingListSheet extends ConsumerStatefulWidget {
   bool get isEditing => listId != null;
 
   static Future<String?> show(BuildContext context, {String? listId}) {
-    return showModalBottomSheet<String>(
+    return showAppModalBottomSheet<String>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: false,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black54,
-      isDismissible: true,
-      enableDrag: true,
-      requestFocus: false,
       builder: (sheetContext) {
         return CreateEditShoppingListSheet(listId: listId);
       },

@@ -7,6 +7,7 @@ class WalletTransactions extends Table {
   TextColumn get id => text()();
   TextColumn get type => text()();
   IntColumn get amountPul => integer()();
+  TextColumn get currency => text().withDefault(const Constant('AFN'))();
   TextColumn get title => text()();
   TextColumn get note => text().nullable()();
   DateTimeColumn get occurredAt => dateTime()();

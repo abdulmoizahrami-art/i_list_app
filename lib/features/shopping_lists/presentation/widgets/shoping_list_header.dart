@@ -14,6 +14,7 @@ class ShopingListHeader extends StatefulWidget {
     required this.hideSearch,
     required this.toggleSearch,
     required this.openWallet,
+    required this.walletBalanceLabel,
   });
 
   final VoidCallback pickSort;
@@ -21,6 +22,7 @@ class ShopingListHeader extends StatefulWidget {
   final VoidCallback hideSearch;
   final VoidCallback toggleSearch;
   final VoidCallback openWallet;
+  final String walletBalanceLabel;
 
   @override
   State<ShopingListHeader> createState() => _ShopingListHeaderState();
@@ -119,14 +121,11 @@ class _ShopingListHeaderState extends State<ShopingListHeader> {
                             ),
                     ),
                     if (!_searching) ...[
-                      _headerButton(
+                      _walletBalanceButton(
                         tooltip: l10n.walletOpen,
+                        label: widget.walletBalanceLabel,
                         onPressed: widget.openWallet,
-                        icon: const AppSvgIcon(
-                          'wallet',
-                          assetPath: 'assets/icon/wallet.svg',
-                        ),
-                        extent: iconExtent,
+                        compact: compact || ultraCompact,
                       ),
                       _headerButton(
                         tooltip: l10n.searchListsHint,
@@ -151,6 +150,50 @@ class _ShopingListHeaderState extends State<ShopingListHeader> {
                 ),
               );
             },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _walletBalanceButton({
+    required String tooltip,
+    required String label,
+    required VoidCallback onPressed,
+    required bool compact,
+  }) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 4),
+      child: Tooltip(
+        message: tooltip,
+        child: TextButton(
+          onPressed: onPressed,
+          style: TextButton.styleFrom(
+            foregroundColor: theme.colorScheme.primary,
+            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.12),
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 8 : 12,
+              vertical: 8,
+            ),
+            minimumSize: Size(compact ? 56 : 72, compact ? 36 : 40),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadii.pill),
+            ),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: compact ? 72 : 108),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w800,
+                fontSize: compact ? 12 : 14,
+              ),
+            ),
           ),
         ),
       ),

@@ -1,11 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
+import 'package:ilist/core/models/wallet_models.dart';
+import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:ilist/l10n/app_localizations.dart';
 
 Widget pumpLocalized(Widget child, {List<Override> overrides = const []}) {
   return ProviderScope(
-    overrides: overrides,
+    overrides: [
+      walletSnapshotProvider.overrideWith(
+        (ref) => Stream.value(
+          const WalletSnapshot(
+            balancePul: 0,
+            incomePul: 0,
+            expensePul: 0,
+            transactions: [],
+          ),
+        ),
+      ),
+      walletCurrenciesProvider.overrideWith(
+        (ref) => Stream.value(const [WalletCurrency.afn]),
+      ),
+      ...overrides,
+    ],
     child: MaterialApp(
       locale: const Locale('fa'),
       supportedLocales: AppLocalizations.supportedLocales,

@@ -1,3 +1,5 @@
+import 'package:ilist/core/models/wallet_currency.dart';
+
 enum WalletTransactionType { income, expense }
 
 enum WalletTransactionSource { manual, shoppingItem }
@@ -9,6 +11,7 @@ class WalletTransaction {
     required this.id,
     required this.type,
     required this.amountPul,
+    this.currency = WalletCurrency.afn,
     required this.title,
     required this.note,
     required this.occurredAt,
@@ -22,6 +25,7 @@ class WalletTransaction {
   final String id;
   final WalletTransactionType type;
   final int amountPul;
+  final WalletCurrency currency;
   final String title;
   final String? note;
   final DateTime occurredAt;
@@ -43,10 +47,12 @@ class WalletSnapshot {
     required this.incomePul,
     required this.expensePul,
     required this.transactions,
+    this.currency = WalletCurrency.afn,
   });
 
   final int balancePul;
   final int incomePul;
   final int expensePul;
   final List<WalletTransaction> transactions;
+  final WalletCurrency currency;
 }

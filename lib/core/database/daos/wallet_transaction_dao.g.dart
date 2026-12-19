@@ -8,6 +8,8 @@ mixin _$WalletTransactionDaoMixin on DatabaseAccessor<AppDatabase> {
   $ShoppingItemsTable get shoppingItems => attachedDatabase.shoppingItems;
   $WalletTransactionsTable get walletTransactions =>
       attachedDatabase.walletTransactions;
+  $WalletCurrenciesTable get walletCurrencies =>
+      attachedDatabase.walletCurrencies;
   WalletTransactionDaoManager get managers => WalletTransactionDaoManager(this);
 }
 
@@ -22,5 +24,10 @@ class WalletTransactionDaoManager {
       $$WalletTransactionsTableTableManager(
         _db.attachedDatabase,
         _db.walletTransactions,
+      );
+  $$WalletCurrenciesTableTableManager get walletCurrencies =>
+      $$WalletCurrenciesTableTableManager(
+        _db.attachedDatabase,
+        _db.walletCurrencies,
       );
 }

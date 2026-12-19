@@ -2,32 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/models/wallet_models.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/date_formatter.dart';
 import 'package:ilist/core/utils/money.dart';
 import 'package:ilist/core/widgets/app_back_button.dart';
+import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/core/widgets/shamsi_date_picker.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_theme.dart';
 
 class WalletFormSheet extends ConsumerStatefulWidget {
-  const WalletFormSheet({super.key, required this.type, this.transaction});
+  const WalletFormSheet({
+    super.key,
+    required this.type,
+    this.currency = WalletCurrency.afn,
+    this.transaction,
+  });
 
   final WalletTransactionType type;
+  final WalletCurrency currency;
   final WalletTransaction? transaction;
 
   static Future<void> show(
     BuildContext context, {
     required WalletTransactionType type,
+    WalletCurrency currency = WalletCurrency.afn,
     WalletTransaction? transaction,
   }) {
-    return showModalBottomSheet<void>(
+    return showAppModalBottomSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => WalletTheme(
-        child: WalletFormSheet(type: type, transaction: transaction),
+        child: WalletFormSheet(
+          type: type,
+          currency: transaction?.currency ?? currency,
+          transaction: transaction,
+        ),
       ),
     );
   }
@@ -106,6 +117,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
           title: _title.text,
           note: _note.text,
           occurredAt: _date,
+          currency: widget.currency,
         );
       }
       if (mounted) Navigator.of(context).pop();
@@ -156,7 +168,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
               style: theme.textTheme.bodyLarge,
               decoration: InputDecoration(
                 labelText: l10n.walletAmountLabel,
-                suffixText: 'AFN',
+                suffixText: widget.currency.code,
               ),
               validator: (value) {
                 final parsed = Money.tryParse(value ?? '');

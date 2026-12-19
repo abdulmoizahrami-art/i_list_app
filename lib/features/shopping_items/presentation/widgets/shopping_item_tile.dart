@@ -7,6 +7,7 @@ import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/currency_formatter.dart';
 import 'package:ilist/core/utils/digit_normalizer.dart';
 import 'package:ilist/core/utils/money.dart';
+import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/features/shopping_items/presentation/widgets/item_image.dart';
 
 class ShoppingItemTile extends ConsumerWidget {
@@ -42,10 +43,10 @@ class ShoppingItemTile extends ConsumerWidget {
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
         color: theme.colorScheme.error,
-        child: Icon(
-          Icons.delete_outline,
+        child: AppSvgIcon(
+          l10n.delete,
+          assetPath: 'assets/icon/delete.svg',
           color: theme.colorScheme.onError,
-          semanticLabel: l10n.delete,
         ),
       ),
       child: Card(

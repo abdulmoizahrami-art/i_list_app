@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ilist/core/database/app_database.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/models/wallet_models.dart';
 import 'package:ilist/core/storage/image_storage.dart';
 import 'package:ilist/features/shopping_items/data/shopping_item_repository.dart';
@@ -155,5 +156,30 @@ void main() {
     await wallet.deleteManual(id);
     loaded = await wallet.getTransaction(id);
     expect(loaded, isNull);
+  });
+
+  test('keeps separate balances for each currency', () async {
+    await wallet.addCurrency(WalletCurrency.usd);
+    await wallet.createManual(
+      type: WalletTransactionType.income,
+      amountPul: 200000,
+      title: 'Salary',
+      occurredAt: DateTime(2026, 8, 1),
+    );
+    await wallet.createManual(
+      type: WalletTransactionType.income,
+      amountPul: 5000,
+      title: 'USD gift',
+      occurredAt: DateTime(2026, 8, 2),
+      currency: WalletCurrency.usd,
+    );
+
+    final afn = await wallet.watchSnapshot().first;
+    final usd = await wallet.watchSnapshot(currency: WalletCurrency.usd).first;
+    final currencies = await wallet.watchCurrencies().first;
+
+    expect(afn.balancePul, 200000);
+    expect(usd.balancePul, 5000);
+    expect(currencies, containsAll([WalletCurrency.afn, WalletCurrency.usd]));
   });
 }

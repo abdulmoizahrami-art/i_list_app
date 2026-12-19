@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/utils/currency_formatter.dart';
+import 'package:ilist/core/widgets/app_svg_icon.dart';
 
 class WalletBalanceCard extends StatelessWidget {
   const WalletBalanceCard({
@@ -10,20 +12,29 @@ class WalletBalanceCard extends StatelessWidget {
     required this.incomePul,
     required this.expensePul,
     required this.visible,
+    required this.currency,
+    required this.currencies,
     required this.onToggleVisibility,
+    required this.onSelectCurrency,
+    required this.onAddCurrency,
   });
 
   final int balancePul;
   final int incomePul;
   final int expensePul;
   final bool visible;
+  final WalletCurrency currency;
+  final List<WalletCurrency> currencies;
   final VoidCallback onToggleVisibility;
+  final ValueChanged<WalletCurrency> onSelectCurrency;
+  final VoidCallback? onAddCurrency;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final onCard = theme.colorScheme.onPrimary;
+    final symbol = currency.symbol;
 
     return Container(
       width: double.infinity,
@@ -51,24 +62,41 @@ class WalletBalanceCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: onCard.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                ),
-                child: Text(
-                  'AFN',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: onCard,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Expanded(
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final item in currencies)
+                      _CurrencyChip(
+                        label: item.code,
+                        selected: item == currency,
+                        onTap: () => onSelectCurrency(item),
+                      ),
+                    if (onAddCurrency != null)
+                      Tooltip(
+                        message: l10n.walletAddCurrency,
+                        child: Material(
+                          color: onCard.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                          child: InkWell(
+                            onTap: onAddCurrency,
+                            borderRadius: BorderRadius.circular(AppRadii.pill),
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.sm),
+                              child: AppSvgIcon(
+                                l10n.walletAddCurrency,
+                                assetPath: 'assets/icon/add.svg',
+                                size: 22,
+                                tint: false,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              const Spacer(),
               IconButton(
                 tooltip: visible
                     ? l10n.walletHideBalance
@@ -91,7 +119,9 @@ class WalletBalanceCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(
-            visible ? CurrencyFormatter.format(balancePul) : '••••••',
+            visible
+                ? CurrencyFormatter.format(balancePul, symbol: symbol)
+                : '••••••',
             style: theme.textTheme.headlineMedium?.copyWith(
               color: onCard,
               fontWeight: FontWeight.w800,
@@ -103,7 +133,9 @@ class WalletBalanceCard extends StatelessWidget {
               Expanded(
                 child: _SummaryChip(
                   label: l10n.walletIncome,
-                  value: visible ? CurrencyFormatter.format(incomePul) : '••••',
+                  value: visible
+                      ? CurrencyFormatter.format(incomePul, symbol: symbol)
+                      : '••••',
                   accent: Colors.white,
                 ),
               ),
@@ -112,7 +144,7 @@ class WalletBalanceCard extends StatelessWidget {
                 child: _SummaryChip(
                   label: l10n.walletExpense,
                   value: visible
-                      ? CurrencyFormatter.format(expensePul)
+                      ? CurrencyFormatter.format(expensePul, symbol: symbol)
                       : '••••',
                   accent: const Color(0xFFFFCDD2),
                 ),
@@ -120,6 +152,46 @@ class WalletBalanceCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CurrencyChip extends StatelessWidget {
+  const _CurrencyChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final onCard = Theme.of(context).colorScheme.onPrimary;
+    return Material(
+      color: selected
+          ? onCard.withValues(alpha: 0.28)
+          : onCard.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(AppRadii.pill),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.xs,
+          ),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: onCard,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
       ),
     );
   }
