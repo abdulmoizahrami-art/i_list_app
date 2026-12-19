@@ -10,7 +10,6 @@ import 'package:ilist/features/shopping_items/presentation/providers/shopping_it
 import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_list_card/%20utils/shopping_list_card_colors.dart';
 
 import 'widgets/shopping_list_card_footer.dart';
-import 'widgets/shopping_list_card_footer.dart';
 import 'widgets/shopping_list_card_image.dart';
 
 class ShoppingListCard extends ConsumerWidget {
@@ -58,6 +57,8 @@ class ShoppingListCard extends ConsumerWidget {
     }
 
     final colors = ShoppingListCardColors.fromIndex(context, index);
+    final currencySymbol = WalletCurrency.fromCode(summary.currency).symbol;
+    final hasImage = imagePaths.isNotEmpty;
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -104,7 +105,7 @@ class ShoppingListCard extends ConsumerWidget {
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              if (imagePaths.isNotEmpty)
+                              if (hasImage)
                                 ShoppingListCardImage(
                                   key: ValueKey(imagePaths.first),
                                   imagePath: imagePaths.first,
@@ -114,49 +115,71 @@ class ShoppingListCard extends ConsumerWidget {
                               else
                                 ColoredBox(
                                   color: colors.card,
-                                  child: const Center(),
-                                ),
-                              Positioned(
-                                top: 15 * scale,
-                                left: 20 * scale,
-                                right: 20 * scale,
-                                child: Center(
-                                  child: Container(
-                                    constraints: BoxConstraints(
-                                      maxWidth: width * 0.72,
-                                    ),
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 11 * scale,
-                                      vertical: 2 * scale,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
-                                      borderRadius: BorderRadius.circular(
-                                        6 * scale,
+                                  child: Center(
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12 * scale,
                                       ),
-                                    ),
-                                    child: Text(
-                                      CurrencyFormatter.format(
-                                        summary.remainingPul,
-                                        symbol: WalletCurrency.fromCode(
-                                          summary.currency,
-                                        ).symbol,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16 * scale,
-                                        fontWeight: FontWeight.w800,
-                                        height: 1.2,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          CurrencyFormatter.format(
+                                            summary.budgetPul,
+                                            symbol: currencySymbol,
+                                          ),
+                                          maxLines: 1,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: colors.text,
+                                            fontSize: 28 * scale,
+                                            fontWeight: FontWeight.w900,
+                                            height: 1.15,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              ),
+                              if (hasImage)
+                                Positioned(
+                                  top: 15 * scale,
+                                  left: 20 * scale,
+                                  right: 20 * scale,
+                                  child: Center(
+                                    child: Container(
+                                      constraints: BoxConstraints(
+                                        maxWidth: width * 0.72,
+                                      ),
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 11 * scale,
+                                        vertical: 2 * scale,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        borderRadius: BorderRadius.circular(
+                                          6 * scale,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        CurrencyFormatter.format(
+                                          summary.remainingPul,
+                                          symbol: currencySymbol,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16 * scale,
+                                          fontWeight: FontWeight.w800,
+                                          height: 1.2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                         ),

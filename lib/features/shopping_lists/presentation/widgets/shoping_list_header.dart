@@ -279,6 +279,13 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
     required double logoSize,
     required bool showSubtitle,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final titleColor = isDark ? AppColors.darkText : AppColors.lightText;
+    final subtitleColor = isDark
+        ? AppColors.darkMutedText
+        : AppColors.lightMutedText;
+
     return Row(
       children: [
         if (showLogo) ...[
@@ -298,18 +305,20 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
             children: [
               IText(
                 l10n.listsTitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(fontSize: 16),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontSize: 16,
+                  color: titleColor,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               if (showSubtitle)
                 IText(
                   l10n.listsSubtitle,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelSmall?.copyWith(fontSize: 10),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    fontSize: 10,
+                    color: subtitleColor,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

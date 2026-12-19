@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:ilist/app/theme/app_colors.dart';
+import 'package:ilist/app/theme/app_theme.dart';
 import 'package:ilist/core/database/app_database.dart';
+import 'package:ilist/core/utils/currency_formatter.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
 import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/widgets/amount_currency_dropdown.dart';
@@ -113,6 +116,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.listsTitle), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text(l10n.listsTitle)).style?.color,
+      AppColors.lightText,
+    );
     expect(find.text(l10n.listsSubtitle), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(find.byTooltip(l10n.searchListsHint), findsOneWidget);
@@ -239,6 +246,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(
+      find.text(CurrencyFormatter.format(summary.budgetPul, symbol: '؋')),
+      findsOneWidget,
+    );
+
     for (final size in [
       const Size(320, 640),
       const Size(500, 800),
@@ -252,6 +264,35 @@ void main() {
       expect(cardRect.right, lessThanOrEqualTo(size.width));
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('home header title stays readable in dark theme', (tester) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('fa'));
+    await tester.pumpWidget(
+      pumpLocalized(
+        Theme(
+          data: AppTheme.dark(),
+          child: ShoppingListHeader(
+            pickSort: () {},
+            onSearch: (_) {},
+            hideSearch: () {},
+            toggleSearch: () {},
+            openWallet: () {},
+            walletBalanceLabel: '۰ ؋',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.text(l10n.listsTitle)).style?.color,
+      AppColors.darkText,
+    );
+    expect(
+      tester.widget<Text>(find.text(l10n.listsSubtitle)).style?.color,
+      AppColors.darkMutedText,
+    );
   });
 
   testWidgets('home header shows wallet icon beside the balance', (
