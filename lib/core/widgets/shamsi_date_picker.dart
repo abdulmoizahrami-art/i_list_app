@@ -78,94 +78,97 @@ class _ShamsiDatePickerDialogState extends State<ShamsiDatePickerDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final years = [
       for (var year = _first.year; year <= _last.year; year++) year,
     ];
     final months = [for (var month = 1; month <= 12; month++) month];
     final days = [for (var day = 1; day <= _monthLength; day++) day];
+    final fieldStyle = theme.textTheme.bodyLarge;
 
     return AlertDialog(
       title: Text(l10n.walletDateLabel),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            DateFormatter.formatAfghanDayMonth(
-              Jalali(_year, _month, _day).toDateTime(),
+      content: SizedBox(
+        width: 320,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              DateFormatter.formatAfghanDayMonth(
+                Jalali(_year, _month, _day).toDateTime(),
+              ),
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
             ),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: DropdownButtonFormField<int>(
-                  key: ValueKey('shamsi-year-$_year'),
-                  initialValue: _year,
-                  decoration: const InputDecoration(isDense: true),
-                  items: [
-                    for (final year in years)
-                      DropdownMenuItem(
-                        value: year,
-                        child: Text(_toPersianDigits(year)),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setState(() {
-                      _year = value;
-                      _clampDay();
-                    });
-                  },
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: DropdownButtonFormField<int>(
-                  key: ValueKey('shamsi-month-$_month-$_year'),
-                  initialValue: _month,
-                  decoration: const InputDecoration(isDense: true),
-                  items: [
-                    for (final month in months)
-                      DropdownMenuItem(
-                        value: month,
-                        child: Text(
-                          Jalali(_year, month, 1).formatter.mNAf,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setState(() {
-                      _month = value;
-                      _clampDay();
-                    });
-                  },
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: DropdownButtonFormField<int>(
-                  key: ValueKey('shamsi-day-$_day-$_month-$_year'),
-                  initialValue: _day,
-                  decoration: const InputDecoration(isDense: true),
-                  items: [
-                    for (final day in days)
-                      DropdownMenuItem(
-                        value: day,
-                        child: Text(_toPersianDigits(day)),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setState(() => _day = value);
-                  },
-                ),
-              ),
-            ],
-          ),
-        ],
+            const SizedBox(height: AppSpacing.lg),
+            DropdownButtonFormField<int>(
+              key: ValueKey('shamsi-year-$_year'),
+              initialValue: _year,
+              isExpanded: true,
+              style: fieldStyle,
+              decoration: InputDecoration(labelText: l10n.dateYearLabel),
+              items: [
+                for (final year in years)
+                  DropdownMenuItem(
+                    value: year,
+                    child: Text(_toPersianDigits(year), style: fieldStyle),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() {
+                  _year = value;
+                  _clampDay();
+                });
+              },
+            ),
+            const SizedBox(height: AppSpacing.md),
+            DropdownButtonFormField<int>(
+              key: ValueKey('shamsi-month-$_month-$_year'),
+              initialValue: _month,
+              isExpanded: true,
+              style: fieldStyle,
+              decoration: InputDecoration(labelText: l10n.dateMonthLabel),
+              items: [
+                for (final month in months)
+                  DropdownMenuItem(
+                    value: month,
+                    child: Text(
+                      Jalali(_year, month, 1).formatter.mNAf,
+                      overflow: TextOverflow.ellipsis,
+                      style: fieldStyle,
+                    ),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() {
+                  _month = value;
+                  _clampDay();
+                });
+              },
+            ),
+            const SizedBox(height: AppSpacing.md),
+            DropdownButtonFormField<int>(
+              key: ValueKey('shamsi-day-$_day-$_month-$_year'),
+              initialValue: _day,
+              isExpanded: true,
+              style: fieldStyle,
+              decoration: InputDecoration(labelText: l10n.dateDayLabel),
+              items: [
+                for (final day in days)
+                  DropdownMenuItem(
+                    value: day,
+                    child: Text(_toPersianDigits(day), style: fieldStyle),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value == null) return;
+                setState(() => _day = value);
+              },
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(
@@ -173,6 +176,10 @@ class _ShamsiDatePickerDialogState extends State<ShamsiDatePickerDialog> {
           child: Text(l10n.cancel),
         ),
         FilledButton(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size(96, 44),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          ),
           onPressed: () {
             Navigator.of(context).pop(Jalali(_year, _month, _day).toDateTime());
           },

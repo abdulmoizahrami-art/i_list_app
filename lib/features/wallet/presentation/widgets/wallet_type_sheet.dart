@@ -40,10 +40,7 @@ class WalletTypeSheet extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.only(
-          top: AppSpacing.xl,
-          bottom: AppSpacing.xl,
-        ),
+        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         child: Row(
           children: [
             Expanded(

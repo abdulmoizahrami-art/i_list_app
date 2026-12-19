@@ -6,6 +6,7 @@ import 'package:ilist/core/models/wallet_models.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/date_formatter.dart';
 import 'package:ilist/core/utils/money.dart';
+import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/core/widgets/shamsi_date_picker.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_theme.dart';
@@ -121,8 +122,23 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
         ? (isIncome ? l10n.walletEditIncome : l10n.walletEditExpense)
         : (isIncome ? l10n.walletAddIncome : l10n.walletAddExpense);
 
+    final theme = Theme.of(context);
+
     return KeyboardAwareBottomSheet(
-      title: Text(title, style: Theme.of(context).textTheme.titleLarge),
+      fitContent: true,
+      title: Row(
+        children: [
+          AppBackButton(onPressed: () => Navigator.of(context).maybePop()),
+          Expanded(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge,
+            ),
+          ),
+          const SizedBox(width: 48),
+        ],
+      ),
       footer: FilledButton(
         onPressed: _saving ? null : _save,
         child: Text(l10n.save),
@@ -137,6 +153,7 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                 decimal: true,
               ),
               textDirection: TextDirection.ltr,
+              style: theme.textTheme.bodyLarge,
               decoration: InputDecoration(
                 labelText: l10n.walletAmountLabel,
                 suffixText: 'AFN',
@@ -148,9 +165,10 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                 return null;
               },
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             TextFormField(
               controller: _title,
+              style: theme.textTheme.bodyLarge,
               decoration: InputDecoration(labelText: l10n.walletTitleLabel),
               validator: (value) {
                 if ((value ?? '').trim().isEmpty) {
@@ -159,18 +177,26 @@ class _WalletFormSheetState extends ConsumerState<WalletFormSheet> {
                 return null;
               },
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             TextFormField(
               controller: _note,
+              style: theme.textTheme.bodyLarge,
               decoration: InputDecoration(labelText: l10n.walletNoteLabel),
             ),
-            const SizedBox(height: AppSpacing.md),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.walletDateLabel),
-              subtitle: Text(DateFormatter.formatAfghanDayMonth(_date)),
-              trailing: const Icon(Icons.calendar_today_outlined),
+            const SizedBox(height: AppSpacing.lg),
+            InkWell(
               onTap: _pickDate,
+              borderRadius: BorderRadius.circular(AppRadii.md),
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l10n.walletDateLabel,
+                  suffixIcon: const Icon(Icons.calendar_today_outlined),
+                ),
+                child: Text(
+                  DateFormatter.formatAfghanDayMonth(_date),
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
           ],

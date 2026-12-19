@@ -53,7 +53,7 @@ class ShoppingListForm extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: AppSpacing.xxl),
+          SizedBox(height: AppSpacing.md),
           ShoppingListBudgetField(
             controller: budgetController,
             focusNode: budgetFocus,

@@ -38,6 +38,9 @@ abstract final class AppTheme {
         : AppColors.walletLightBackground;
 
     return base.copyWith(
+      fontFamily: _fontFamily,
+      textTheme: base.textTheme.apply(fontFamily: _fontFamily),
+      primaryTextTheme: base.primaryTextTheme.apply(fontFamily: _fontFamily),
       colorScheme: base.colorScheme.copyWith(
         primary: primary,
         secondary: primarySoft,
@@ -48,9 +51,21 @@ abstract final class AppTheme {
       appBarTheme: base.appBarTheme.copyWith(
         backgroundColor: scaffold,
         foregroundColor: base.colorScheme.onSurface,
+        titleTextStyle: base.appBarTheme.titleTextStyle?.copyWith(
+          fontFamily: _fontFamily,
+          color: base.colorScheme.onSurface,
+        ),
       ),
       inputDecorationTheme: base.inputDecorationTheme.copyWith(
         fillColor: primary.withValues(alpha: 0.08),
+        labelStyle: base.inputDecorationTheme.labelStyle?.copyWith(
+          fontFamily: _fontFamily,
+        ),
+        hintStyle: base.inputDecorationTheme.hintStyle?.copyWith(
+          fontFamily: _fontFamily,
+        ),
+        floatingLabelStyle: base.inputDecorationTheme.floatingLabelStyle
+            ?.copyWith(fontFamily: _fontFamily),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.md),
           borderSide: BorderSide(color: primary, width: 1.5),
@@ -80,6 +95,25 @@ abstract final class AppTheme {
       chipTheme: base.chipTheme.copyWith(
         selectedColor: primarySoft,
         checkmarkColor: primary,
+        labelStyle: (base.chipTheme.labelStyle ?? base.textTheme.bodyMedium)
+            ?.copyWith(fontFamily: _fontFamily),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          textStyle: const TextStyle(
+            fontFamily: _fontFamily,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      dialogTheme: base.dialogTheme.copyWith(
+        titleTextStyle: base.textTheme.titleLarge?.copyWith(
+          fontFamily: _fontFamily,
+        ),
+        contentTextStyle: base.textTheme.bodyLarge?.copyWith(
+          fontFamily: _fontFamily,
+        ),
       ),
     );
   }
@@ -165,9 +199,11 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: _fontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffold,
       textTheme: textTheme,
+      primaryTextTheme: textTheme,
       appBarTheme: AppBarTheme(
         backgroundColor: scaffold,
         foregroundColor: onSurface,
@@ -178,6 +214,9 @@ abstract final class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.primary.withValues(alpha: 0.08),
+        labelStyle: textTheme.bodyLarge,
+        hintStyle: textTheme.bodyMedium,
+        floatingLabelStyle: textTheme.bodyMedium?.copyWith(color: onSurface),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
           vertical: AppSpacing.lg,
@@ -234,12 +273,26 @@ abstract final class AppTheme {
         foregroundColor: AppColors.onPrimary,
         elevation: 2,
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          textStyle: textTheme.titleMedium?.copyWith(
+            fontFamily: _fontFamily,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        labelStyle: textTheme.bodyMedium?.copyWith(color: onSurface),
+      ),
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
+        titleTextStyle: textTheme.titleLarge,
+        contentTextStyle: textTheme.bodyLarge,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg),
         ),
       ),
+      dropdownMenuTheme: DropdownMenuThemeData(textStyle: textTheme.bodyLarge),
     );
   }
 }

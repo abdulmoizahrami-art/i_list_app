@@ -572,6 +572,24 @@ abstract class AppLocalizations {
   /// **'Date'**
   String get walletDateLabel;
 
+  /// No description provided for @dateYearLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get dateYearLabel;
+
+  /// No description provided for @dateMonthLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get dateMonthLabel;
+
+  /// No description provided for @dateDayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get dateDayLabel;
+
   /// No description provided for @walletEmptyTitle.
   ///
   /// In en, this message translates to:

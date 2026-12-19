@@ -10,6 +10,7 @@ import 'package:ilist/core/utils/date_formatter.dart';
 import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/confirm_dialog.dart';
 import 'package:ilist/core/widgets/error_view.dart';
+import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_balance_card.dart';
 import 'package:ilist/features/wallet/presentation/widgets/wallet_form_sheet.dart';
@@ -38,54 +39,55 @@ class WalletPage extends ConsumerWidget {
 
     final action = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (sheetContext) {
-        final l10n = sheetContext.l10n;
-        final theme = Theme.of(sheetContext);
         return WalletTheme(
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.lg,
-                AppSpacing.md,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    transaction.title,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  ListTile(
-                    leading: const Icon(Icons.edit_outlined),
-                    title: Text(l10n.edit),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadii.md),
+          child: Builder(
+            builder: (themedContext) {
+              final l10n = themedContext.l10n;
+              final theme = Theme.of(themedContext);
+              return KeyboardAwareBottomSheet(
+                fitContent: true,
+                title: Text(
+                  transaction.title,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.edit_outlined),
+                      title: Text(l10n.edit, style: theme.textTheme.bodyLarge),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      onTap: () => Navigator.pop(sheetContext, 'edit'),
                     ),
-                    onTap: () => Navigator.pop(sheetContext, 'edit'),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  ListTile(
-                    leading: Icon(
-                      Icons.delete_outline,
-                      color: theme.colorScheme.error,
+                    const SizedBox(height: AppSpacing.sm),
+                    ListTile(
+                      leading: Icon(
+                        Icons.delete_outline,
+                        color: theme.colorScheme.error,
+                      ),
+                      title: Text(
+                        l10n.delete,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadii.md),
+                      ),
+                      onTap: () => Navigator.pop(sheetContext, 'delete'),
                     ),
-                    title: Text(
-                      l10n.delete,
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadii.md),
-                    ),
-                    onTap: () => Navigator.pop(sheetContext, 'delete'),
-                  ),
-                ],
-              ),
-            ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
+                ),
+              );
+            },
           ),
         );
       },

@@ -348,27 +348,22 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
           handleColor: theme.colorScheme.onSurface.withValues(alpha: 0.8),
           sheetMargin: const EdgeInsets.fromLTRB(9, 20, 9, 0),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(50)),
-          title: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Row(
-              children: [
-                AppBackButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-                Expanded(
-                  child: Text(
-                    _isEditing ? l10n.editItemTitle : l10n.createItemTitle,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: theme.colorScheme.onSurface,
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                    ),
+          title: Row(
+            children: [
+              AppBackButton(onPressed: () => Navigator.of(context).maybePop()),
+              Expanded(
+                child: Text(
+                  _isEditing ? l10n.editItemTitle : l10n.createItemTitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: 48),
-              ],
-            ),
+              ),
+              const SizedBox(width: 48),
+            ],
           ),
           footer: Theme(
             data: theme.copyWith(
@@ -400,7 +395,7 @@ class _CreateEditItemPageState extends ConsumerState<CreateEditItemPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 18),
+                const SizedBox(height: AppSpacing.sm),
                 _ItemImageEditor(
                   picked: _picked,
                   existingFile: _clearImage ? null : _existingImageFile,

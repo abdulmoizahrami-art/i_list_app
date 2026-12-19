@@ -259,6 +259,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get walletDateLabel => 'تاریخ';
 
   @override
+  String get dateYearLabel => 'سال';
+
+  @override
+  String get dateMonthLabel => 'ماه';
+
+  @override
+  String get dateDayLabel => 'روز';
+
+  @override
   String get walletEmptyTitle => 'هنوز معامله‌ای نیست';
 
   @override

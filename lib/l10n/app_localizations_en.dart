@@ -259,6 +259,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletDateLabel => 'Date';
 
   @override
+  String get dateYearLabel => 'Year';
+
+  @override
+  String get dateMonthLabel => 'Month';
+
+  @override
+  String get dateDayLabel => 'Day';
+
+  @override
   String get walletEmptyTitle => 'No transactions yet';
 
   @override

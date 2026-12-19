@@ -101,7 +101,6 @@ class _KeyboardAwareBottomSheetState extends State<KeyboardAwareBottomSheet> {
         borderRadius:
             widget.borderRadius ??
             const BorderRadius.vertical(top: Radius.circular(AppRadii.pill)),
-            
         child: SafeArea(
           top: false,
           bottom: false,
@@ -133,16 +132,17 @@ class _KeyboardAwareBottomSheetState extends State<KeyboardAwareBottomSheet> {
               if (widget.title != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
                     AppSpacing.lg,
-                    AppSpacing.xl,
-                    0,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
                   ),
                   child: DefaultTextStyle(
                     style: theme.textTheme.titleLarge!.copyWith(
                       fontWeight: FontWeight.w700,
+                      fontFamily: theme.textTheme.titleLarge?.fontFamily,
                     ),
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.center,
                     child: widget.title!,
                   ),
                 ),
