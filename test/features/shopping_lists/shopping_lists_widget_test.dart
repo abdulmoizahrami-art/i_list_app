@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:ilist/core/database/app_database.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
+import 'package:ilist/core/widgets/amount_currency_dropdown.dart';
 import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/create_edit_shopping_list_page.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/shopping_lists_page.dart';
@@ -38,6 +39,8 @@ void main() {
 
     final l10n = await AppLocalizations.delegate.load(const Locale('fa'));
     expect(find.text(l10n.nameRequired), findsOneWidget);
+    expect(find.byType(AmountCurrencyDropdown), findsOneWidget);
+    expect(find.text('AFN'), findsWidgets);
   });
 
   testWidgets('create list form keeps space between title and fields', (
@@ -104,7 +107,7 @@ void main() {
     );
     final fieldRect = tester.getRect(find.byType(TextField));
     final searchButtonRect = tester.getRect(find.byTooltip(l10n.cancel));
-    final sortButtonRect = tester.getRect(find.byTooltip(l10n.sortLists));
+    final sortButtonRect = tester.getRect(find.byTooltip(l10n.filterLists));
     expect(fieldRect.left, greaterThanOrEqualTo(sortButtonRect.right));
     expect(fieldRect.right, lessThanOrEqualTo(headerRect.right));
     expect(fieldRect.width, greaterThan(100));
@@ -263,9 +266,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip(l10n.sortLists));
+    await tester.tap(find.byTooltip(l10n.filterLists));
     await tester.pumpAndSettle();
+    expect(find.text(l10n.filterCurrency), findsOneWidget);
+    expect(find.text(l10n.filterBuyType), findsOneWidget);
+    expect(find.text(l10n.filterBiggestAmount), findsOneWidget);
+    expect(find.text(l10n.filterSmallestAmount), findsOneWidget);
     expect(find.text(l10n.sortNewest), findsOneWidget);
+    expect(find.text('خانه'), findsOneWidget);
 
     await tester.tapAt(const Offset(20, 24));
     await tester.pumpAndSettle();

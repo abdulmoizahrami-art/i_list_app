@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/utils/money.dart';
+import 'package:ilist/core/widgets/amount_currency_dropdown.dart';
 
 import '../utils/shopping_list_form_decoration.dart';
 
@@ -11,12 +13,20 @@ class ShoppingListBudgetField extends StatelessWidget {
     required this.focusNode,
     required this.enabled,
     required this.onFieldSubmitted,
+    required this.currencies,
+    required this.selectedCurrency,
+    required this.onCurrencyChanged,
+    this.onAddCurrency,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool enabled;
   final ValueChanged<String> onFieldSubmitted;
+  final List<WalletCurrency> currencies;
+  final String selectedCurrency;
+  final ValueChanged<String> onCurrencyChanged;
+  final VoidCallback? onAddCurrency;
 
   String? _validateBudget(String? value) {
     final raw = value?.trim() ?? '';
@@ -56,7 +66,16 @@ class ShoppingListBudgetField extends StatelessWidget {
         context,
         labelText: 'مبلغ مورد نظر',
         hintText: 'مثلاً 5000',
-        suffixText: 'AFN',
+        suffixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: AmountCurrencyDropdown(
+            currencies: currencies,
+            selectedCode: selectedCurrency,
+            enabled: enabled,
+            onChanged: onCurrencyChanged,
+            onAddCurrency: onAddCurrency,
+          ),
+        ),
       ),
       validator: _validateBudget,
     );

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/currency_formatter.dart';
 import 'package:ilist/features/shopping_items/presentation/providers/shopping_item_providers.dart';
@@ -139,6 +140,9 @@ class ShoppingListCard extends ConsumerWidget {
                                     child: Text(
                                       CurrencyFormatter.format(
                                         summary.remainingPul,
+                                        symbol: WalletCurrency.fromCode(
+                                          summary.currency,
+                                        ).symbol,
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ilist/core/l10n/l10n_x.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/utils/app_log.dart';
 import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
@@ -103,6 +104,7 @@ class ShoppingListDetailsPage extends ConsumerWidget {
                   budgetPul: list.budgetPul,
                   totalSpentPul: totalSpentPul,
                   details: list.details,
+                  currencySymbol: WalletCurrency.fromCode(list.currency).symbol,
                 ),
                 skipLoadingOnRefresh: false,
                 skipLoadingOnReload: false,

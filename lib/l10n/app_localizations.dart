@@ -164,6 +164,60 @@ abstract class AppLocalizations {
   /// **'Sort lists'**
   String get sortLists;
 
+  /// No description provided for @filterLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter lists'**
+  String get filterLists;
+
+  /// No description provided for @filterCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get filterCurrency;
+
+  /// No description provided for @filterBuyType.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy type'**
+  String get filterBuyType;
+
+  /// No description provided for @filterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get filterAmount;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterBiggestAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest amount'**
+  String get filterBiggestAmount;
+
+  /// No description provided for @filterSmallestAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Smallest amount'**
+  String get filterSmallestAmount;
+
+  /// No description provided for @filterClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get filterClear;
+
+  /// No description provided for @listCurrencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get listCurrencyLabel;
+
   /// No description provided for @sortNewest.
   ///
   /// In en, this message translates to:
@@ -211,6 +265,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create your first shopping list to start tracking your purchases.'**
   String get emptyListsBody;
+
+  /// No description provided for @emptyFilteredLists.
+  ///
+  /// In en, this message translates to:
+  /// **'No lists match this filter.'**
+  String get emptyFilteredLists;
 
   /// No description provided for @addList.
   ///
@@ -469,6 +529,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wallet'**
   String get walletTitle;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light mode'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get themeDark;
 
   /// No description provided for @walletOpen.
   ///

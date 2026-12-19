@@ -1,10 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:ilist/core/database/app_database.dart';
 import 'package:ilist/core/database/tables/shopping_items.dart';
+import 'package:ilist/core/database/tables/shopping_lists.dart';
 
 part 'shopping_item_dao.g.dart';
 
-@DriftAccessor(tables: [ShoppingItems])
+@DriftAccessor(tables: [ShoppingItems, ShoppingLists])
 class ShoppingItemDao extends DatabaseAccessor<AppDatabase>
     with _$ShoppingItemDaoMixin {
   ShoppingItemDao(super.db);
@@ -36,10 +37,19 @@ class ShoppingItemDao extends DatabaseAccessor<AppDatabase>
 
   Stream<int> watchListTotal(String listId) {
     final total = (shoppingItems.price * shoppingItems.quantity).sum();
-    final query = selectOnly(shoppingItems)
-      ..addColumns([total])
-      ..where(shoppingItems.listId.equals(listId));
-    return query.watchSingle().map((row) => row.read(total) ?? 0);
+    final query =
+        selectOnly(shoppingItems).join([
+            innerJoin(
+              shoppingLists,
+              shoppingLists.id.equalsExp(shoppingItems.listId),
+            ),
+          ])
+          ..addColumns([total])
+          ..where(
+            shoppingItems.listId.equals(listId) &
+                shoppingItems.currency.equalsExp(shoppingLists.currency),
+          );
+    return query.watchSingleOrNull().map((row) => row?.read(total) ?? 0);
   }
 
   Future<void> insertItem(ShoppingItemsCompanion row) {

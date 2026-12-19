@@ -20,7 +20,8 @@ class ShoppingListDao extends DatabaseAccessor<AppDatabase>
     final query = select(shoppingLists).join([
       leftOuterJoin(
         shoppingItems,
-        shoppingItems.listId.equalsExp(shoppingLists.id),
+        shoppingItems.listId.equalsExp(shoppingLists.id) &
+            shoppingItems.currency.equalsExp(shoppingLists.currency),
       ),
     ]);
 
@@ -49,6 +50,7 @@ class ShoppingListDao extends DatabaseAccessor<AppDatabase>
               name: list.name,
               details: list.details,
               type: list.type,
+              currency: list.currency.trim().isEmpty ? 'AFN' : list.currency,
               budgetPul: list.budgetPul,
               date: list.date,
               createdAt: list.createdAt,

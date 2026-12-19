@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:ilist/core/constants/app_constants.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 
 import 'shopping_list_budget_field.dart';
 import 'shopping_list_details_field.dart';
@@ -24,6 +25,10 @@ class ShoppingListForm extends StatelessWidget {
     required this.onTypeChanged,
     required this.onBudgetSubmitted,
     required this.onNameSubmitted,
+    required this.currencies,
+    required this.selectedCurrency,
+    required this.onCurrencyChanged,
+    this.onAddCurrency,
   });
 
   final GlobalKey<FormState> formKey;
@@ -44,6 +49,10 @@ class ShoppingListForm extends StatelessWidget {
   final ShoppingListTypeChanged onTypeChanged;
   final ValueChanged<String> onBudgetSubmitted;
   final ValueChanged<String> onNameSubmitted;
+  final List<WalletCurrency> currencies;
+  final String selectedCurrency;
+  final ValueChanged<String> onCurrencyChanged;
+  final VoidCallback? onAddCurrency;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +68,10 @@ class ShoppingListForm extends StatelessWidget {
             focusNode: budgetFocus,
             enabled: enabled,
             onFieldSubmitted: onBudgetSubmitted,
+            currencies: currencies,
+            selectedCurrency: selectedCurrency,
+            onCurrencyChanged: onCurrencyChanged,
+            onAddCurrency: onAddCurrency,
           ),
           SizedBox(height: AppSpacing.xl),
           Row(

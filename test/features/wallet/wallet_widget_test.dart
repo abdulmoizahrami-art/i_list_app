@@ -71,6 +71,7 @@ void main() {
     expect(find.text('معاش'), findsOneWidget);
     expect(find.text(l10n.walletAll), findsOneWidget);
     expect(find.text(l10n.walletAddCurrency), findsOneWidget);
+    expect(find.byTooltip(l10n.themeDark), findsOneWidget);
   });
 
   testWidgets('wallet page can open add currency and create a custom one', (
@@ -136,6 +137,9 @@ void main() {
       ProviderScope(
         overrides: [
           shoppingListSummariesProvider.overrideWith(
+            (ref) => Stream.value(const <ShoppingListSummary>[]),
+          ),
+          shoppingListCatalogProvider.overrideWith(
             (ref) => Stream.value(const <ShoppingListSummary>[]),
           ),
           walletCurrenciesProvider.overrideWith(

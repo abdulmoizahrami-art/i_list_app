@@ -26,7 +26,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration {
@@ -85,12 +85,23 @@ class AppDatabase extends _$AppDatabase {
           }
           await _backfillCurrencyDetails();
         }
+
+        if (from < 8) {
+          await m.addColumn(shoppingLists, shoppingLists.currency);
+        }
+
+        if (from < 9) {
+          await m.addColumn(shoppingItems, shoppingItems.currency);
+          await _backfillItemCurrencies();
+        }
       },
 
       beforeOpen: (OpeningDetails details) async {
         await customStatement('PRAGMA foreign_keys = ON');
 
         await _ensureTables();
+        await _ensureShoppingListSchema();
+        await _ensureShoppingItemSchema();
         await _ensureWalletSchema();
         await _ensureDefaultCurrency();
 
@@ -126,6 +137,58 @@ class AppDatabase extends _$AppDatabase {
       await Migrator(this).createTable(walletTransactions);
       await _backfillShoppingExpenses();
     }
+  }
+
+  Future<void> _ensureShoppingListSchema() async {
+    final columns = await customSelect(
+      'PRAGMA table_info(shopping_lists)',
+    ).get();
+    final hasCurrency = columns.any(
+      (row) => row.read<String>('name') == 'currency',
+    );
+    if (!hasCurrency) {
+      await Migrator(this).addColumn(shoppingLists, shoppingLists.currency);
+    }
+  }
+
+  Future<void> _ensureShoppingItemSchema() async {
+    final columns = await customSelect(
+      'PRAGMA table_info(shopping_items)',
+    ).get();
+    final hasCurrency = columns.any(
+      (row) => row.read<String>('name') == 'currency',
+    );
+    if (!hasCurrency) {
+      await Migrator(this).addColumn(shoppingItems, shoppingItems.currency);
+      await _backfillItemCurrencies();
+    }
+  }
+
+  Future<void> _backfillItemCurrencies() async {
+    await customStatement('''
+UPDATE shopping_items
+SET currency = COALESCE(
+  (
+    SELECT shopping_lists.currency
+    FROM shopping_lists
+    WHERE shopping_lists.id = shopping_items.list_id
+  ),
+  'AFN'
+)
+WHERE currency IS NULL OR currency = '' OR currency = 'AFN'
+''');
+    await customStatement('''
+UPDATE wallet_transactions
+SET currency = COALESCE(
+  (
+    SELECT shopping_items.currency
+    FROM shopping_items
+    WHERE shopping_items.id = wallet_transactions.shopping_item_id
+  ),
+  currency
+)
+WHERE shopping_item_id IS NOT NULL
+''');
   }
 
   Future<void> _ensureWalletSchema() async {

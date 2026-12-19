@@ -42,12 +42,17 @@ class ShoppingItemRepository {
     required int price,
     required int quantity,
     String? imagePath,
+    String? currency,
   }) async {
     _validate(price: price, quantity: quantity);
     try {
       final now = DateTime.now();
       final id = _uuid.v4();
       await _database.transaction(() async {
+        final list = await _database.shoppingListDao.getById(listId);
+        final currencyCode = _normalizedCurrency(
+          currency ?? list?.currency ?? 'AFN',
+        );
         await _itemDao.insertItem(
           ShoppingItemsCompanion.insert(
             id: id,
@@ -55,12 +60,12 @@ class ShoppingItemRepository {
             name: name.trim(),
             price: price,
             quantity: quantity,
+            currency: Value(currencyCode),
             imagePath: Value(imagePath),
             createdAt: now,
             updatedAt: now,
           ),
         );
-        final list = await _database.shoppingListDao.getById(listId);
         await _walletRepository.upsertShoppingExpense(
           itemId: id,
           listId: listId,
@@ -69,6 +74,7 @@ class ShoppingItemRepository {
           price: price,
           quantity: quantity,
           occurredAt: now,
+          currency: currencyCode,
         );
       });
       AppLog.info(AppLog.items, 'Repository created item $id in list $listId');
@@ -91,6 +97,7 @@ class ShoppingItemRepository {
     required int quantity,
     String? imagePath,
     bool clearImage = false,
+    String? currency,
   }) async {
     _validate(price: price, quantity: quantity);
     try {
@@ -110,17 +117,19 @@ class ShoppingItemRepository {
       }
 
       await _database.transaction(() async {
+        final list = await _database.shoppingListDao.getById(existing.listId);
+        final currencyCode = _normalizedCurrency(currency ?? existing.currency);
         await _itemDao.updateItem(
           ShoppingItemsCompanion(
             id: Value(id),
             name: Value(name.trim()),
             price: Value(price),
             quantity: Value(quantity),
+            currency: Value(currencyCode),
             imagePath: Value(nextPath),
             updatedAt: Value(DateTime.now()),
           ),
         );
-        final list = await _database.shoppingListDao.getById(existing.listId);
         await _walletRepository.upsertShoppingExpense(
           itemId: id,
           listId: existing.listId,
@@ -129,6 +138,7 @@ class ShoppingItemRepository {
           price: price,
           quantity: quantity,
           occurredAt: existing.createdAt,
+          currency: currencyCode,
         );
       });
       AppLog.info(AppLog.items, 'Repository updated item $id');
@@ -165,6 +175,11 @@ class ShoppingItemRepository {
       );
       rethrow;
     }
+  }
+
+  static String _normalizedCurrency(String? value) {
+    final code = value?.trim().toUpperCase() ?? '';
+    return code.isEmpty ? 'AFN' : code;
   }
 
   static void _validate({required int price, required int quantity}) {

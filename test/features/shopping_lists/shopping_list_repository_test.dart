@@ -76,6 +76,48 @@ void main() {
     expect(await lists.getList(second), isNull);
   });
 
+  test('filters lists by buy type and currency', () async {
+    final home = await lists.createList(
+      name: 'Home',
+      type: 'خانه',
+      currency: 'AFN',
+      budgetPul: 100000,
+      date: DateTime(2026, 8, 1),
+    );
+    final shop = await lists.createList(
+      name: 'Shop',
+      type: 'دوکان',
+      currency: 'USD',
+      budgetPul: 20000,
+      date: DateTime(2026, 8, 2),
+    );
+    await items.createItem(
+      listId: home,
+      name: 'Rice',
+      price: 2000,
+      quantity: 2,
+    );
+
+    final byType = await lists.watchSummaries(type: 'خانه').first;
+    expect(byType, hasLength(1));
+    expect(byType.single.id, home);
+
+    final byCurrency = await lists.watchSummaries(currency: 'USD').first;
+    expect(byCurrency, hasLength(1));
+    expect(byCurrency.single.id, shop);
+    expect(byCurrency.single.currency, 'USD');
+
+    final smallest = await lists
+        .watchSummaries(sort: ShoppingListSort.lowestTotal)
+        .first;
+    expect(smallest.first.id, shop);
+
+    final biggest = await lists
+        .watchSummaries(sort: ShoppingListSort.highestTotal)
+        .first;
+    expect(biggest.first.id, home);
+  });
+
   test('rejects invalid item quantity', () async {
     final listId = await lists.createList(
       name: 'Bag',

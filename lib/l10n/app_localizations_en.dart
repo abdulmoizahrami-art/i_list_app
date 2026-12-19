@@ -43,6 +43,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortLists => 'Sort lists';
 
   @override
+  String get filterLists => 'Filter lists';
+
+  @override
+  String get filterCurrency => 'Currency';
+
+  @override
+  String get filterBuyType => 'Buy type';
+
+  @override
+  String get filterAmount => 'Amount';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterBiggestAmount => 'Biggest amount';
+
+  @override
+  String get filterSmallestAmount => 'Smallest amount';
+
+  @override
+  String get filterClear => 'Clear filters';
+
+  @override
+  String get listCurrencyLabel => 'Currency';
+
+  @override
   String get sortNewest => 'Newest first';
 
   @override
@@ -66,6 +93,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emptyListsBody =>
       'Create your first shopping list to start tracking your purchases.';
+
+  @override
+  String get emptyFilteredLists => 'No lists match this filter.';
 
   @override
   String get addList => 'Add list';
@@ -206,6 +236,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletTitle => 'Wallet';
+
+  @override
+  String get themeLight => 'Light mode';
+
+  @override
+  String get themeDark => 'Dark mode';
 
   @override
   String get walletOpen => 'Open wallet';

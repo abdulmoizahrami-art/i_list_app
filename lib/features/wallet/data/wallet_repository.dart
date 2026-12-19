@@ -139,17 +139,21 @@ class WalletRepository {
     required int price,
     required int quantity,
     required DateTime occurredAt,
+    String currency = 'AFN',
   }) async {
     final amount = Money.itemTotal(price: price, quantity: quantity);
     final existing = await _walletDao.getByShoppingItemId(itemId);
     final now = DateTime.now();
+    final currencyCode = currency.trim().isEmpty
+        ? 'AFN'
+        : currency.trim().toUpperCase();
     if (existing == null) {
       await _walletDao.insertTransaction(
         WalletTransactionsCompanion.insert(
           id: 'shop-$itemId',
           type: WalletTransactionType.expense.name,
           amountPul: amount,
-          currency: const Value('AFN'),
+          currency: Value(currencyCode),
           title: itemName.trim(),
           note: Value(listName),
           occurredAt: occurredAt,
@@ -167,12 +171,23 @@ class WalletRepository {
       WalletTransactionsCompanion(
         id: Value(existing.id),
         amountPul: Value(amount),
+        currency: Value(currencyCode),
         title: Value(itemName.trim()),
         note: Value(listName),
         occurredAt: Value(occurredAt),
         updatedAt: Value(now),
       ),
     );
+  }
+
+  Future<void> updateShoppingListExpenseCurrency({
+    required String listId,
+    required String currency,
+  }) {
+    final currencyCode = currency.trim().isEmpty
+        ? 'AFN'
+        : currency.trim().toUpperCase();
+    return _walletDao.updateCurrencyByShoppingListId(listId, currencyCode);
   }
 
   Future<void> deleteShoppingExpense(String itemId) {

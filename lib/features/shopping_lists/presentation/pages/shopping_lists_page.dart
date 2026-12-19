@@ -4,12 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
-import 'package:ilist/core/models/shopping_list_models.dart';
 import 'package:ilist/core/utils/app_log.dart';
 import 'package:ilist/core/utils/currency_formatter.dart';
 import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/error_view.dart';
-import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shoping_list_header.dart';
 import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:ilist/l10n/app_localizations.dart';
@@ -17,6 +15,7 @@ import 'package:ilist/features/shopping_lists/presentation/pages/create_edit_sho
 import 'package:ilist/features/shopping_lists/presentation/providers/shopping_list_providers.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_list_card/shopping_list_card.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_list_empty_state.dart';
+import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_list_filter_sheet.dart';
 
 class ShoppingListsPage extends ConsumerStatefulWidget {
   const ShoppingListsPage({super.key});
@@ -26,56 +25,12 @@ class ShoppingListsPage extends ConsumerStatefulWidget {
 }
 
 class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
-  String _sortLabel(AppLocalizations l10n, ShoppingListSort sort) {
-    return switch (sort) {
-      ShoppingListSort.newest => l10n.sortNewest,
-      ShoppingListSort.oldest => l10n.sortOldest,
-      ShoppingListSort.nameAz => l10n.sortNameAz,
-      ShoppingListSort.nameZa => l10n.sortNameZa,
-      ShoppingListSort.highestTotal => l10n.sortHighestTotal,
-      ShoppingListSort.lowestTotal => l10n.sortLowestTotal,
-    };
-  }
-
-  //
-  // Sort shopping lists
-  Future<void> _pickSort() async {
-    final l10n = context.l10n;
-    final current = ref.read(listSortProvider);
-
-    final selected = await showAppModalBottomSheet<ShoppingListSort>(
+  Future<void> _pickFilter() async {
+    await showAppModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
-      builder: (sheetContext) {
-        return Directionality(
-          textDirection: Directionality.of(context),
-          child: KeyboardAwareBottomSheet(
-            maxHeightFactor: 0.6,
-            showHandle: true,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final sort in ShoppingListSort.values)
-                  ListTile(
-                    title: Text(_sortLabel(l10n, sort)),
-                    trailing: sort == current
-                        ? Icon(
-                            Icons.check,
-                            color: Theme.of(sheetContext).colorScheme.primary,
-                          )
-                        : null,
-                    onTap: () => Navigator.pop(sheetContext, sort),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (sheetContext) => const ShoppingListFilterSheet(),
     );
-
-    if (selected != null) {
-      ref.read(listSortProvider.notifier).setSort(selected);
-    }
   }
 
   // Hide search
@@ -135,6 +90,11 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
 
   // Page body
   Widget _buildBody(AsyncValue<List<dynamic>> lists, AppLocalizations l10n) {
+    final hasFilter =
+        ref.watch(listSearchQueryProvider).trim().isNotEmpty ||
+        ref.watch(listTypeFilterProvider) != null ||
+        ref.watch(listCurrencyFilterProvider) != null;
+
     return lists.when(
       loading: () => const LoadingView(),
       error: (error, stack) {
@@ -153,7 +113,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
       },
       data: (items) {
         if (items.isEmpty) {
-          return const ShoppingListEmptyState();
+          return ShoppingListEmptyState(filtered: hasFilter);
         }
 
         return _buildListsGrid(items);
@@ -210,7 +170,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(76),
         child: ShoppingListHeader(
-          pickSort: _pickSort,
+          pickSort: _pickFilter,
           onSearch: (q) {
             _onSearchChanged(q);
           },

@@ -30,9 +30,26 @@ class ShoppingListRepository {
   Stream<List<ShoppingListSummary>> watchSummaries({
     String search = '',
     ShoppingListSort sort = ShoppingListSort.newest,
+    String? type,
+    String? currency,
   }) {
+    final typeFilter = type?.trim();
+    final currencyFilter = currency?.trim().toUpperCase();
+
     return _listDao.watchSummaries(search: search).map((lists) {
-      final copy = [...lists];
+      final copy = lists.where((list) {
+        if (typeFilter != null &&
+            typeFilter.isNotEmpty &&
+            list.type.trim() != typeFilter) {
+          return false;
+        }
+        if (currencyFilter != null &&
+            currencyFilter.isNotEmpty &&
+            list.currency.trim().toUpperCase() != currencyFilter) {
+          return false;
+        }
+        return true;
+      }).toList();
       copy.sort((a, b) => _compare(a, b, sort));
       return copy;
     });
@@ -46,6 +63,7 @@ class ShoppingListRepository {
     required String name,
     String? details,
     String type = '',
+    String currency = 'AFN',
     required int budgetPul,
     required DateTime date,
   }) async {
@@ -69,6 +87,7 @@ class ShoppingListRepository {
           name: trimmedName,
           details: Value(_emptyToNull(details)),
           type: Value(type),
+          currency: Value(_normalizedCurrency(currency)),
           budgetPul: Value(budgetPul),
           date: date,
           createdAt: now,
@@ -95,6 +114,7 @@ class ShoppingListRepository {
     required String name,
     String? details,
     String type = '',
+    String currency = 'AFN',
     required int budgetPul,
     required DateTime date,
   }) async {
@@ -117,17 +137,28 @@ class ShoppingListRepository {
         throw ArgumentError('Budget cannot be negative');
       }
 
-      await _listDao.updateList(
-        ShoppingListsCompanion(
-          id: Value(id),
-          name: Value(trimmedName),
-          details: Value(_emptyToNull(details)),
-          type: Value(type),
-          budgetPul: Value(budgetPul),
-          date: Value(date),
-          updatedAt: Value(DateTime.now()),
-        ),
-      );
+      final nextCurrency = _normalizedCurrency(currency);
+
+      await _database.transaction(() async {
+        await _listDao.updateList(
+          ShoppingListsCompanion(
+            id: Value(id),
+            name: Value(trimmedName),
+            details: Value(_emptyToNull(details)),
+            type: Value(type),
+            currency: Value(nextCurrency),
+            budgetPul: Value(budgetPul),
+            date: Value(date),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+        if (existing.currency.trim().toUpperCase() != nextCurrency) {
+          await _walletRepository.updateShoppingListExpenseCurrency(
+            listId: id,
+            currency: nextCurrency,
+          );
+        }
+      });
 
       AppLog.info(AppLog.lists, 'Repository updated list $id');
     } catch (error, stack) {
@@ -167,6 +198,11 @@ class ShoppingListRepository {
       );
       rethrow;
     }
+  }
+
+  static String _normalizedCurrency(String? value) {
+    final code = value?.trim().toUpperCase() ?? '';
+    return code.isEmpty ? 'AFN' : code;
   }
 
   static String? _emptyToNull(String? value) {

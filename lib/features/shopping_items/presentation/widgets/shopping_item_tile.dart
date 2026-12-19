@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/database/app_database.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/currency_formatter.dart';
 import 'package:ilist/core/utils/digit_normalizer.dart';
@@ -31,6 +32,7 @@ class ShoppingItemTile extends ConsumerWidget {
       quantity: item.quantity,
     );
     final imageAsync = ref.watch(imageStorageProvider).fileFor(item.imagePath);
+    final symbol = WalletCurrency.fromCode(item.currency).symbol;
 
     return Dismissible(
       key: ValueKey(item.id),
@@ -62,10 +64,10 @@ class ShoppingItemTile extends ConsumerWidget {
           ),
           title: Text(item.name, style: theme.textTheme.titleMedium),
           subtitle: Text(
-            '${DigitNormalizer.toPersian(item.quantity.toString())} × ${CurrencyFormatter.format(item.price)}',
+            '${DigitNormalizer.toPersian(item.quantity.toString())} × ${CurrencyFormatter.format(item.price, symbol: symbol)}',
           ),
           trailing: Text(
-            CurrencyFormatter.format(lineTotal),
+            CurrencyFormatter.format(lineTotal, symbol: symbol),
             style: theme.textTheme.titleMedium,
           ),
         ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ilist/app/router.dart';
 import 'package:ilist/app/theme/app_theme.dart';
+import 'package:ilist/app/theme/theme_mode_provider.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/l10n/app_localizations.dart';
@@ -33,12 +34,13 @@ class _IlistAppState extends ConsumerState<IlistApp> {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = ref.watch(themeModeProvider);
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       locale: const Locale('fa'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

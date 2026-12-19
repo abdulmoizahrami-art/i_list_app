@@ -6,6 +6,9 @@ class ShoppingLists extends Table {
   TextColumn get details => text().nullable()();
   TextColumn get type => text().withDefault(const Constant(''))();
 
+  /// ISO-style currency code used for this list's budget and item prices.
+  TextColumn get currency => text().withDefault(const Constant('AFN'))();
+
   /// Whole-list budget in pul. Default 0 so v1 rows can migrate safely.
   IntColumn get budgetPul => integer().withDefault(const Constant(0))();
 

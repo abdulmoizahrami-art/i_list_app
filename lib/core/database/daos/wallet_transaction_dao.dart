@@ -129,6 +129,12 @@ class WalletTransactionDao extends DatabaseAccessor<AppDatabase>
     )..where((tbl) => tbl.shoppingListId.equals(listId))).go();
   }
 
+  Future<int> updateCurrencyByShoppingListId(String listId, String currency) {
+    return (update(walletTransactions)
+          ..where((tbl) => tbl.shoppingListId.equals(listId)))
+        .write(WalletTransactionsCompanion(currency: Value(currency)));
+  }
+
   WalletTransaction _mapRow(
     WalletTransactionRow row,
     Map<String, WalletCurrency> currencies,

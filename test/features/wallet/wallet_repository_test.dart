@@ -117,6 +117,28 @@ void main() {
     expect(snapshot.balancePul, 0);
   });
 
+  test('shopping items can store their own currency', () async {
+    await wallet.addCurrency(WalletCurrency.usd);
+    final listId = await lists.createList(
+      name: 'Weekly',
+      budgetPul: 100000,
+      date: DateTime(2026, 8, 1),
+    );
+    await items.createItem(
+      listId: listId,
+      name: 'Imported tea',
+      price: 2500,
+      quantity: 2,
+      currency: 'USD',
+    );
+
+    final afn = await wallet.watchSnapshot().first;
+    final usd = await wallet.watchSnapshot(currency: WalletCurrency.usd).first;
+    expect(afn.transactions, isEmpty);
+    expect(usd.expensePul, 5000);
+    expect(usd.transactions.single.currency, WalletCurrency.usd);
+  });
+
   test('deleting a list removes linked shopping expenses', () async {
     final listId = await lists.createList(
       name: 'Weekly',

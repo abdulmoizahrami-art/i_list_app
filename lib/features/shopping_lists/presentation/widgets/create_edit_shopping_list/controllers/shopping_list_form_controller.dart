@@ -16,6 +16,8 @@ class ShoppingListFormController {
 
   String? selectedCommonType;
 
+  String currency = 'AFN';
+
   DateTime date = DateTime.now();
 
   void dispose() {

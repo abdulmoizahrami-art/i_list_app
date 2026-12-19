@@ -15,6 +15,7 @@ class ShoppingListSummary {
     required this.name,
     required this.details,
     this.type = '',
+    this.currency = 'AFN',
     required this.budgetPul,
     required this.date,
     required this.createdAt,
@@ -30,6 +31,9 @@ class ShoppingListSummary {
   final String? details;
 
   final String type;
+
+  /// Currency code for this list's amounts.
+  final String currency;
 
   /// Budget of the whole shopping list in pul.
   /// 1 AFN = 100 pul.

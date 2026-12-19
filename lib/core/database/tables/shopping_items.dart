@@ -8,6 +8,7 @@ class ShoppingItems extends Table {
   TextColumn get name => text()();
   IntColumn get price => integer()();
   IntColumn get quantity => integer()();
+  TextColumn get currency => text().withDefault(const Constant('AFN'))();
   TextColumn get imagePath => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

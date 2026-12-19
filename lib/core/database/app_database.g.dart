@@ -48,6 +48,18 @@ class $ShoppingListsTable extends ShoppingLists
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('AFN'),
+  );
   static const VerificationMeta _budgetPulMeta = const VerificationMeta(
     'budgetPul',
   );
@@ -97,6 +109,7 @@ class $ShoppingListsTable extends ShoppingLists
     name,
     details,
     type,
+    currency,
     budgetPul,
     date,
     createdAt,
@@ -137,6 +150,12 @@ class $ShoppingListsTable extends ShoppingLists
       context.handle(
         _typeMeta,
         type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
       );
     }
     if (data.containsKey('budget_pul')) {
@@ -194,6 +213,10 @@ class $ShoppingListsTable extends ShoppingLists
         DriftSqlType.string,
         data['${effectivePrefix}type'],
       )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
       budgetPul: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}budget_pul'],
@@ -225,6 +248,9 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
   final String? details;
   final String type;
 
+  /// ISO-style currency code used for this list's budget and item prices.
+  final String currency;
+
   /// Whole-list budget in pul. Default 0 so v1 rows can migrate safely.
   final int budgetPul;
   final DateTime date;
@@ -235,6 +261,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
     required this.name,
     this.details,
     required this.type,
+    required this.currency,
     required this.budgetPul,
     required this.date,
     required this.createdAt,
@@ -249,6 +276,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
       map['details'] = Variable<String>(details);
     }
     map['type'] = Variable<String>(type);
+    map['currency'] = Variable<String>(currency);
     map['budget_pul'] = Variable<int>(budgetPul);
     map['date'] = Variable<DateTime>(date);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -264,6 +292,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
           ? const Value.absent()
           : Value(details),
       type: Value(type),
+      currency: Value(currency),
       budgetPul: Value(budgetPul),
       date: Value(date),
       createdAt: Value(createdAt),
@@ -281,6 +310,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
       name: serializer.fromJson<String>(json['name']),
       details: serializer.fromJson<String?>(json['details']),
       type: serializer.fromJson<String>(json['type']),
+      currency: serializer.fromJson<String>(json['currency']),
       budgetPul: serializer.fromJson<int>(json['budgetPul']),
       date: serializer.fromJson<DateTime>(json['date']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -295,6 +325,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
       'name': serializer.toJson<String>(name),
       'details': serializer.toJson<String?>(details),
       'type': serializer.toJson<String>(type),
+      'currency': serializer.toJson<String>(currency),
       'budgetPul': serializer.toJson<int>(budgetPul),
       'date': serializer.toJson<DateTime>(date),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -307,6 +338,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
     String? name,
     Value<String?> details = const Value.absent(),
     String? type,
+    String? currency,
     int? budgetPul,
     DateTime? date,
     DateTime? createdAt,
@@ -316,6 +348,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
     name: name ?? this.name,
     details: details.present ? details.value : this.details,
     type: type ?? this.type,
+    currency: currency ?? this.currency,
     budgetPul: budgetPul ?? this.budgetPul,
     date: date ?? this.date,
     createdAt: createdAt ?? this.createdAt,
@@ -327,6 +360,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
       name: data.name.present ? data.name.value : this.name,
       details: data.details.present ? data.details.value : this.details,
       type: data.type.present ? data.type.value : this.type,
+      currency: data.currency.present ? data.currency.value : this.currency,
       budgetPul: data.budgetPul.present ? data.budgetPul.value : this.budgetPul,
       date: data.date.present ? data.date.value : this.date,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -341,6 +375,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
           ..write('name: $name, ')
           ..write('details: $details, ')
           ..write('type: $type, ')
+          ..write('currency: $currency, ')
           ..write('budgetPul: $budgetPul, ')
           ..write('date: $date, ')
           ..write('createdAt: $createdAt, ')
@@ -355,6 +390,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
     name,
     details,
     type,
+    currency,
     budgetPul,
     date,
     createdAt,
@@ -368,6 +404,7 @@ class ShoppingList extends DataClass implements Insertable<ShoppingList> {
           other.name == this.name &&
           other.details == this.details &&
           other.type == this.type &&
+          other.currency == this.currency &&
           other.budgetPul == this.budgetPul &&
           other.date == this.date &&
           other.createdAt == this.createdAt &&
@@ -379,6 +416,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingList> {
   final Value<String> name;
   final Value<String?> details;
   final Value<String> type;
+  final Value<String> currency;
   final Value<int> budgetPul;
   final Value<DateTime> date;
   final Value<DateTime> createdAt;
@@ -389,6 +427,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingList> {
     this.name = const Value.absent(),
     this.details = const Value.absent(),
     this.type = const Value.absent(),
+    this.currency = const Value.absent(),
     this.budgetPul = const Value.absent(),
     this.date = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -400,6 +439,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingList> {
     required String name,
     this.details = const Value.absent(),
     this.type = const Value.absent(),
+    this.currency = const Value.absent(),
     this.budgetPul = const Value.absent(),
     required DateTime date,
     required DateTime createdAt,
@@ -415,6 +455,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingList> {
     Expression<String>? name,
     Expression<String>? details,
     Expression<String>? type,
+    Expression<String>? currency,
     Expression<int>? budgetPul,
     Expression<DateTime>? date,
     Expression<DateTime>? createdAt,
@@ -426,6 +467,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingList> {
       if (name != null) 'name': name,
       if (details != null) 'details': details,
       if (type != null) 'type': type,
+      if (currency != null) 'currency': currency,
       if (budgetPul != null) 'budget_pul': budgetPul,
       if (date != null) 'date': date,
       if (createdAt != null) 'created_at': createdAt,
@@ -439,6 +481,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingList> {
     Value<String>? name,
     Value<String?>? details,
     Value<String>? type,
+    Value<String>? currency,
     Value<int>? budgetPul,
     Value<DateTime>? date,
     Value<DateTime>? createdAt,
@@ -450,6 +493,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingList> {
       name: name ?? this.name,
       details: details ?? this.details,
       type: type ?? this.type,
+      currency: currency ?? this.currency,
       budgetPul: budgetPul ?? this.budgetPul,
       date: date ?? this.date,
       createdAt: createdAt ?? this.createdAt,
@@ -472,6 +516,9 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingList> {
     }
     if (type.present) {
       map['type'] = Variable<String>(type.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
     }
     if (budgetPul.present) {
       map['budget_pul'] = Variable<int>(budgetPul.value);
@@ -498,6 +545,7 @@ class ShoppingListsCompanion extends UpdateCompanion<ShoppingList> {
           ..write('name: $name, ')
           ..write('details: $details, ')
           ..write('type: $type, ')
+          ..write('currency: $currency, ')
           ..write('budgetPul: $budgetPul, ')
           ..write('date: $date, ')
           ..write('createdAt: $createdAt, ')
@@ -564,6 +612,18 @@ class $ShoppingItemsTable extends ShoppingItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('AFN'),
+  );
   static const VerificationMeta _imagePathMeta = const VerificationMeta(
     'imagePath',
   );
@@ -604,6 +664,7 @@ class $ShoppingItemsTable extends ShoppingItems
     name,
     price,
     quantity,
+    currency,
     imagePath,
     createdAt,
     updatedAt,
@@ -657,6 +718,12 @@ class $ShoppingItemsTable extends ShoppingItems
     } else if (isInserting) {
       context.missing(_quantityMeta);
     }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    }
     if (data.containsKey('image_path')) {
       context.handle(
         _imagePathMeta,
@@ -708,6 +775,10 @@ class $ShoppingItemsTable extends ShoppingItems
         DriftSqlType.int,
         data['${effectivePrefix}quantity'],
       )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
       imagePath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}image_path'],
@@ -735,6 +806,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
   final String name;
   final int price;
   final int quantity;
+  final String currency;
   final String? imagePath;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -744,6 +816,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
     required this.name,
     required this.price,
     required this.quantity,
+    required this.currency,
     this.imagePath,
     required this.createdAt,
     required this.updatedAt,
@@ -756,6 +829,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
     map['name'] = Variable<String>(name);
     map['price'] = Variable<int>(price);
     map['quantity'] = Variable<int>(quantity);
+    map['currency'] = Variable<String>(currency);
     if (!nullToAbsent || imagePath != null) {
       map['image_path'] = Variable<String>(imagePath);
     }
@@ -771,6 +845,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
       name: Value(name),
       price: Value(price),
       quantity: Value(quantity),
+      currency: Value(currency),
       imagePath: imagePath == null && nullToAbsent
           ? const Value.absent()
           : Value(imagePath),
@@ -790,6 +865,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
       name: serializer.fromJson<String>(json['name']),
       price: serializer.fromJson<int>(json['price']),
       quantity: serializer.fromJson<int>(json['quantity']),
+      currency: serializer.fromJson<String>(json['currency']),
       imagePath: serializer.fromJson<String?>(json['imagePath']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -804,6 +880,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
       'name': serializer.toJson<String>(name),
       'price': serializer.toJson<int>(price),
       'quantity': serializer.toJson<int>(quantity),
+      'currency': serializer.toJson<String>(currency),
       'imagePath': serializer.toJson<String?>(imagePath),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -816,6 +893,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
     String? name,
     int? price,
     int? quantity,
+    String? currency,
     Value<String?> imagePath = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -825,6 +903,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
     name: name ?? this.name,
     price: price ?? this.price,
     quantity: quantity ?? this.quantity,
+    currency: currency ?? this.currency,
     imagePath: imagePath.present ? imagePath.value : this.imagePath,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -836,6 +915,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
       name: data.name.present ? data.name.value : this.name,
       price: data.price.present ? data.price.value : this.price,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      currency: data.currency.present ? data.currency.value : this.currency,
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -850,6 +930,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
           ..write('name: $name, ')
           ..write('price: $price, ')
           ..write('quantity: $quantity, ')
+          ..write('currency: $currency, ')
           ..write('imagePath: $imagePath, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -864,6 +945,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
     name,
     price,
     quantity,
+    currency,
     imagePath,
     createdAt,
     updatedAt,
@@ -877,6 +959,7 @@ class ShoppingItem extends DataClass implements Insertable<ShoppingItem> {
           other.name == this.name &&
           other.price == this.price &&
           other.quantity == this.quantity &&
+          other.currency == this.currency &&
           other.imagePath == this.imagePath &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -888,6 +971,7 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
   final Value<String> name;
   final Value<int> price;
   final Value<int> quantity;
+  final Value<String> currency;
   final Value<String?> imagePath;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -898,6 +982,7 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
     this.name = const Value.absent(),
     this.price = const Value.absent(),
     this.quantity = const Value.absent(),
+    this.currency = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -909,6 +994,7 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
     required String name,
     required int price,
     required int quantity,
+    this.currency = const Value.absent(),
     this.imagePath = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -926,6 +1012,7 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
     Expression<String>? name,
     Expression<int>? price,
     Expression<int>? quantity,
+    Expression<String>? currency,
     Expression<String>? imagePath,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -937,6 +1024,7 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
       if (name != null) 'name': name,
       if (price != null) 'price': price,
       if (quantity != null) 'quantity': quantity,
+      if (currency != null) 'currency': currency,
       if (imagePath != null) 'image_path': imagePath,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -950,6 +1038,7 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
     Value<String>? name,
     Value<int>? price,
     Value<int>? quantity,
+    Value<String>? currency,
     Value<String?>? imagePath,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -961,6 +1050,7 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
       name: name ?? this.name,
       price: price ?? this.price,
       quantity: quantity ?? this.quantity,
+      currency: currency ?? this.currency,
       imagePath: imagePath ?? this.imagePath,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -986,6 +1076,9 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
     if (quantity.present) {
       map['quantity'] = Variable<int>(quantity.value);
     }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
     if (imagePath.present) {
       map['image_path'] = Variable<String>(imagePath.value);
     }
@@ -1009,6 +1102,7 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
           ..write('name: $name, ')
           ..write('price: $price, ')
           ..write('quantity: $quantity, ')
+          ..write('currency: $currency, ')
           ..write('imagePath: $imagePath, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -2104,6 +2198,7 @@ typedef $$ShoppingListsTableCreateCompanionBuilder =
       required String name,
       Value<String?> details,
       Value<String> type,
+      Value<String> currency,
       Value<int> budgetPul,
       required DateTime date,
       required DateTime createdAt,
@@ -2116,6 +2211,7 @@ typedef $$ShoppingListsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String?> details,
       Value<String> type,
+      Value<String> currency,
       Value<int> budgetPul,
       Value<DateTime> date,
       Value<DateTime> createdAt,
@@ -2206,6 +2302,11 @@ class $$ShoppingListsTableFilterComposer
 
   ColumnFilters<String> get type => $composableBuilder(
     column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2309,6 +2410,11 @@ class $$ShoppingListsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get budgetPul => $composableBuilder(
     column: $table.budgetPul,
     builder: (column) => ColumnOrderings(column),
@@ -2350,6 +2456,9 @@ class $$ShoppingListsTableAnnotationComposer
 
   GeneratedColumn<String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
 
   GeneratedColumn<int> get budgetPul =>
       $composableBuilder(column: $table.budgetPul, builder: (column) => column);
@@ -2450,6 +2559,7 @@ class $$ShoppingListsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> details = const Value.absent(),
                 Value<String> type = const Value.absent(),
+                Value<String> currency = const Value.absent(),
                 Value<int> budgetPul = const Value.absent(),
                 Value<DateTime> date = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -2460,6 +2570,7 @@ class $$ShoppingListsTableTableManager
                 name: name,
                 details: details,
                 type: type,
+                currency: currency,
                 budgetPul: budgetPul,
                 date: date,
                 createdAt: createdAt,
@@ -2472,6 +2583,7 @@ class $$ShoppingListsTableTableManager
                 required String name,
                 Value<String?> details = const Value.absent(),
                 Value<String> type = const Value.absent(),
+                Value<String> currency = const Value.absent(),
                 Value<int> budgetPul = const Value.absent(),
                 required DateTime date,
                 required DateTime createdAt,
@@ -2482,6 +2594,7 @@ class $$ShoppingListsTableTableManager
                 name: name,
                 details: details,
                 type: type,
+                currency: currency,
                 budgetPul: budgetPul,
                 date: date,
                 createdAt: createdAt,
@@ -2581,6 +2694,7 @@ typedef $$ShoppingItemsTableCreateCompanionBuilder =
       required String name,
       required int price,
       required int quantity,
+      Value<String> currency,
       Value<String?> imagePath,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -2593,6 +2707,7 @@ typedef $$ShoppingItemsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<int> price,
       Value<int> quantity,
+      Value<String> currency,
       Value<String?> imagePath,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -2680,6 +2795,11 @@ class $$ShoppingItemsTableFilterComposer
 
   ColumnFilters<int> get quantity => $composableBuilder(
     column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2776,6 +2896,11 @@ class $$ShoppingItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get imagePath => $composableBuilder(
     column: $table.imagePath,
     builder: (column) => ColumnOrderings(column),
@@ -2835,6 +2960,9 @@ class $$ShoppingItemsTableAnnotationComposer
 
   GeneratedColumn<int> get quantity =>
       $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
 
   GeneratedColumn<String> get imagePath =>
       $composableBuilder(column: $table.imagePath, builder: (column) => column);
@@ -2928,6 +3056,7 @@ class $$ShoppingItemsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<int> price = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
+                Value<String> currency = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -2938,6 +3067,7 @@ class $$ShoppingItemsTableTableManager
                 name: name,
                 price: price,
                 quantity: quantity,
+                currency: currency,
                 imagePath: imagePath,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -2950,6 +3080,7 @@ class $$ShoppingItemsTableTableManager
                 required String name,
                 required int price,
                 required int quantity,
+                Value<String> currency = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -2960,6 +3091,7 @@ class $$ShoppingItemsTableTableManager
                 name: name,
                 price: price,
                 quantity: quantity,
+                currency: currency,
                 imagePath: imagePath,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

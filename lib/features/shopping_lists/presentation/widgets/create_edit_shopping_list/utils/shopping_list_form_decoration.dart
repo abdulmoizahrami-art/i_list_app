@@ -8,6 +8,7 @@ class ShoppingListFormDecoration {
     String? hintText,
     String? labelText,
     String? suffixText,
+    Widget? suffixIcon,
   }) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -29,6 +30,10 @@ class ShoppingListFormDecoration {
       labelText: labelText,
       hintText: hintText,
       suffixText: suffixText,
+      suffixIcon: suffixIcon,
+      suffixIconConstraints: suffixIcon == null
+          ? null
+          : const BoxConstraints(minWidth: 88, minHeight: 40),
       floatingLabelBehavior: FloatingLabelBehavior.always,
       floatingLabelStyle: TextStyle(
         color: isDark ? const Color(0xFFBDB2A5) : theme.hintColor,

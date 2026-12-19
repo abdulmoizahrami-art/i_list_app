@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ilist/app/theme/app_colors.dart';
+import 'package:ilist/app/theme/theme_mode_provider.dart';
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 import 'package:ilist/core/models/wallet_currency.dart';
@@ -158,6 +159,21 @@ class WalletPage extends ConsumerWidget {
             appBar: AppBar(
               title: Text(l10n.walletTitle),
               leading: AppBackButton(onPressed: () => context.pop()),
+              actions: [
+                IconButton(
+                  tooltip: theme.brightness == Brightness.dark
+                      ? l10n.themeLight
+                      : l10n.themeDark,
+                  onPressed: () => ref
+                      .read(themeModeProvider.notifier)
+                      .toggle(theme.brightness),
+                  icon: Icon(
+                    theme.brightness == Brightness.dark
+                        ? Icons.light_mode_outlined
+                        : Icons.dark_mode_outlined,
+                  ),
+                ),
+              ],
             ),
             floatingActionButton: FloatingActionButton(
               tooltip: l10n.walletAdd,

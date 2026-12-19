@@ -43,6 +43,33 @@ class AppLocalizationsFa extends AppLocalizations {
   String get sortLists => 'مرتب‌سازی';
 
   @override
+  String get filterLists => 'فیلتر لیست‌ها';
+
+  @override
+  String get filterCurrency => 'ارز';
+
+  @override
+  String get filterBuyType => 'نوع خرید';
+
+  @override
+  String get filterAmount => 'مبلغ';
+
+  @override
+  String get filterAll => 'همه';
+
+  @override
+  String get filterBiggestAmount => 'بیشترین مبلغ';
+
+  @override
+  String get filterSmallestAmount => 'کمترین مبلغ';
+
+  @override
+  String get filterClear => 'پاک کردن فیلتر';
+
+  @override
+  String get listCurrencyLabel => 'ارز';
+
+  @override
   String get sortNewest => 'جدیدترین';
 
   @override
@@ -66,6 +93,9 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get emptyListsBody =>
       'برای اضافه کردن برچسپ یا یادداشت\nروی دکمه افزودن + کلیک کنید.';
+
+  @override
+  String get emptyFilteredLists => 'لیستی با این فیلتر پیدا نشد.';
 
   @override
   String get addList => 'افزودن لیست';
@@ -206,6 +236,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get walletTitle => 'کیف پول';
+
+  @override
+  String get themeLight => 'حالت روشن';
+
+  @override
+  String get themeDark => 'حالت تاریک';
 
   @override
   String get walletOpen => 'باز کردن کیف پول';

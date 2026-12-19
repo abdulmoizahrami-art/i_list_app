@@ -4,7 +4,9 @@ import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
 
 class ShoppingListEmptyState extends StatelessWidget {
-  const ShoppingListEmptyState({super.key});
+  const ShoppingListEmptyState({super.key, this.filtered = false});
+
+  final bool filtered;
 
   @override
   Widget build(BuildContext context) {
@@ -27,16 +29,18 @@ class ShoppingListEmptyState extends StatelessWidget {
                   ),
                   SizedBox(height: AppSpacing.xl),
                   Text(
-                    l10n.emptyListsTitle,
+                    filtered ? l10n.emptyFilteredLists : l10n.emptyListsTitle,
                     style: Theme.of(context).textTheme.headlineMedium,
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    l10n.emptyListsBody,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                    textAlign: TextAlign.center,
-                  ),
+                  if (!filtered) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      l10n.emptyListsBody,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ],
               ),
             ),

@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:ilist/core/constants/app_constants.dart';
 import 'package:ilist/core/l10n/l10n_x.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/providers/core_providers.dart';
 import 'package:ilist/core/utils/app_log.dart';
 import 'package:ilist/core/utils/money.dart';
 import 'package:ilist/core/widgets/app_back_button.dart';
 import 'package:ilist/core/widgets/app_modal_bottom_sheet.dart';
 import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
+import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
+import 'package:ilist/features/wallet/presentation/widgets/wallet_currency_sheet.dart';
 
 import 'controllers/shopping_list_form_controller.dart';
 import 'widgets/shopping_list_form.dart';
@@ -128,6 +131,9 @@ class _CreateEditShoppingListSheetState
           : 'دلخواه';
 
       _form.date = list.date;
+      _form.currency = list.currency.trim().isEmpty
+          ? WalletCurrency.afn.code
+          : list.currency.trim().toUpperCase();
 
       AppLog.info(AppLog.listForm, 'Loaded list ${widget.listId} for edit');
     } catch (error, stack) {
@@ -150,6 +156,26 @@ class _CreateEditShoppingListSheetState
         });
       }
     }
+  }
+
+  Future<void> _addCurrency() async {
+    final enabled =
+        ref.read(walletCurrenciesProvider).valueOrNull ??
+        const [WalletCurrency.afn];
+    final available = WalletCurrency.addable
+        .where((currency) => !enabled.contains(currency))
+        .toList();
+    final selected = await WalletCurrencySheet.show(
+      context,
+      available: available,
+      existing: enabled,
+    );
+    if (selected == null) return;
+    await ref.read(walletRepositoryProvider).addCurrency(selected);
+    if (!mounted) return;
+    setState(() {
+      _form.currency = selected.code;
+    });
   }
 
   String _formatBudgetForInput(int budgetPul) {
@@ -189,6 +215,7 @@ class _CreateEditShoppingListSheetState
           name: _form.nameController.text.trim(),
           details: _form.detailsController.text.trim(),
           type: _form.typeController.text.trim(),
+          currency: _form.currency,
           budgetPul: budgetPul,
           date: _form.date,
         );
@@ -203,6 +230,7 @@ class _CreateEditShoppingListSheetState
           name: _form.nameController.text.trim(),
           details: _form.detailsController.text.trim(),
           type: _form.typeController.text.trim(),
+          currency: _form.currency,
           budgetPul: budgetPul,
           date: _form.date,
         );
@@ -247,6 +275,9 @@ class _CreateEditShoppingListSheetState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final currencies =
+        ref.watch(walletCurrenciesProvider).valueOrNull ??
+        const [WalletCurrency.afn];
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -306,6 +337,14 @@ class _CreateEditShoppingListSheetState
           onNameSubmitted: (_) {
             _form.detailsFocus.requestFocus();
           },
+          currencies: currencies,
+          selectedCurrency: _form.currency,
+          onCurrencyChanged: (code) {
+            setState(() {
+              _form.currency = code;
+            });
+          },
+          onAddCurrency: _addCurrency,
         ),
       ),
     );

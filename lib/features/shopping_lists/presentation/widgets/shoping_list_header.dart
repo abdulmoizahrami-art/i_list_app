@@ -122,9 +122,9 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
                             ),
                     ),
                     if (!_searching) ...[
-                      SizedBox(
-                        width: 120,
-                        child: Flexible(
+                      Flexible(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
                           child: _walletBalanceButton(
                             tooltip: l10n.walletOpen,
                             label: widget.walletBalanceLabel,
@@ -145,7 +145,7 @@ class _ShoppingListHeaderState extends State<ShoppingListHeader> {
                       ),
                     ],
                     _headerButton(
-                      tooltip: l10n.sortLists,
+                      tooltip: l10n.filterLists,
                       onPressed: widget.pickSort,
                       icon: const AppSvgIcon(
                         'filter',

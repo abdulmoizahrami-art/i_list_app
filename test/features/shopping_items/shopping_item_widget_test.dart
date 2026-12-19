@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ilist/core/widgets/amount_currency_dropdown.dart';
 import 'package:ilist/core/utils/currency_formatter.dart';
 import 'package:ilist/core/utils/money.dart';
 import 'package:ilist/features/shopping_items/presentation/pages/create_edit_item_page.dart';
@@ -23,6 +24,8 @@ void main() {
     expect(find.text(l10n.priceNegative), findsNothing);
     expect(find.text(l10n.priceRequired), findsOneWidget);
     expect(find.text(l10n.quantityTooSmall), findsOneWidget);
+    expect(find.byType(AmountCurrencyDropdown), findsOneWidget);
+    expect(find.text('AFN'), findsWidgets);
   });
 
   test('list total display uses integer math', () {

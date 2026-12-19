@@ -10,12 +10,14 @@ class ShoppingListDetailsHeader extends StatelessWidget {
     required this.budgetPul,
     required this.totalSpentPul,
     this.details,
+    this.currencySymbol,
   });
 
   final String listName;
   final int budgetPul;
   final int totalSpentPul;
   final String? details;
+  final String? currencySymbol;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +57,7 @@ class ShoppingListDetailsHeader extends StatelessWidget {
                       budgetPul: budgetPul,
                       totalSpentPul: totalSpentPul,
                     ),
+                    symbol: currencySymbol ?? MoneyConfig.defaultSymbol,
                   ),
                   textAlign: TextAlign.right,
                   style: Theme.of(
