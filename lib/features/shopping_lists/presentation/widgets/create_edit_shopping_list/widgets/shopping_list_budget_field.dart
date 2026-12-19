@@ -66,15 +66,12 @@ class ShoppingListBudgetField extends StatelessWidget {
         context,
         labelText: 'مبلغ مورد نظر',
         hintText: 'مثلاً 5000',
-        suffixIcon: Padding(
-          padding: const EdgeInsetsDirectional.only(end: 8),
-          child: AmountCurrencyDropdown(
-            currencies: currencies,
-            selectedCode: selectedCurrency,
-            enabled: enabled,
-            onChanged: onCurrencyChanged,
-            onAddCurrency: onAddCurrency,
-          ),
+        suffixIcon: AmountCurrencyDropdown(
+          currencies: currencies,
+          selectedCode: selectedCurrency,
+          enabled: enabled,
+          onChanged: onCurrencyChanged,
+          onAddCurrency: onAddCurrency,
         ),
       ),
       validator: _validateBudget,

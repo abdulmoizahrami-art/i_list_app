@@ -8,15 +8,44 @@ import 'package:ilist/core/widgets/keyboard_aware_bottom_sheet.dart';
 import 'package:ilist/features/shopping_lists/presentation/providers/shopping_list_providers.dart';
 import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
 
-class ShoppingListFilterSheet extends ConsumerWidget {
+class ShoppingListFilterSheet extends ConsumerStatefulWidget {
   const ShoppingListFilterSheet({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShoppingListFilterSheet> createState() =>
+      _ShoppingListFilterSheetState();
+}
+
+class _ShoppingListFilterSheetState
+    extends ConsumerState<ShoppingListFilterSheet> {
+  late String? _currencyFilter;
+  late String? _typeFilter;
+  late ShoppingListSort _sort;
+
+  @override
+  void initState() {
+    super.initState();
+    _currencyFilter = ref.read(listCurrencyFilterProvider);
+    _typeFilter = ref.read(listTypeFilterProvider);
+    _sort = ref.read(listSortProvider);
+  }
+
+  bool get _hasFilters =>
+      _typeFilter != null ||
+      _currencyFilter != null ||
+      _sort == ShoppingListSort.highestTotal ||
+      _sort == ShoppingListSort.lowestTotal;
+
+  void _confirm() {
+    ref.read(listCurrencyFilterProvider.notifier).setCurrency(_currencyFilter);
+    ref.read(listTypeFilterProvider.notifier).setType(_typeFilter);
+    ref.read(listSortProvider.notifier).setSort(_sort);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final sort = ref.watch(listSortProvider);
-    final typeFilter = ref.watch(listTypeFilterProvider);
-    final currencyFilter = ref.watch(listCurrencyFilterProvider);
     final types = ref.watch(shoppingListTypesProvider);
     final walletCurrencies =
         ref.watch(walletCurrenciesProvider).valueOrNull ??
@@ -40,11 +69,6 @@ class ShoppingListFilterSheet extends ConsumerWidget {
     if (currencies.isEmpty) {
       addCurrency(WalletCurrency.afn);
     }
-    final hasFilters =
-        typeFilter != null ||
-        currencyFilter != null ||
-        sort == ShoppingListSort.highestTotal ||
-        sort == ShoppingListSort.lowestTotal;
 
     return Directionality(
       textDirection: Directionality.of(context),
@@ -53,6 +77,24 @@ class ShoppingListFilterSheet extends ConsumerWidget {
         showHandle: true,
         fitContent: true,
         title: Text(l10n.filterLists),
+        footer: SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: FilledButton(
+            onPressed: _confirm,
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            child: Text(
+              l10n.confirm,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+            ),
+          ),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -64,18 +106,15 @@ class ShoppingListFilterSheet extends ConsumerWidget {
                 children: [
                   _FilterChip(
                     label: l10n.filterAll,
-                    selected: currencyFilter == null,
-                    onTap: () => ref
-                        .read(listCurrencyFilterProvider.notifier)
-                        .setCurrency(null),
+                    selected: _currencyFilter == null,
+                    onTap: () => setState(() => _currencyFilter = null),
                   ),
                   for (final currency in currencies)
                     _FilterChip(
                       label: currency.code,
-                      selected: currencyFilter == currency.code,
-                      onTap: () => ref
-                          .read(listCurrencyFilterProvider.notifier)
-                          .setCurrency(currency.code),
+                      selected: _currencyFilter == currency.code,
+                      onTap: () =>
+                          setState(() => _currencyFilter = currency.code),
                     ),
                 ],
               ),
@@ -89,17 +128,14 @@ class ShoppingListFilterSheet extends ConsumerWidget {
                 children: [
                   _FilterChip(
                     label: l10n.filterAll,
-                    selected: typeFilter == null,
-                    onTap: () =>
-                        ref.read(listTypeFilterProvider.notifier).setType(null),
+                    selected: _typeFilter == null,
+                    onTap: () => setState(() => _typeFilter = null),
                   ),
                   for (final type in types)
                     _FilterChip(
                       label: type,
-                      selected: typeFilter == type,
-                      onTap: () => ref
-                          .read(listTypeFilterProvider.notifier)
-                          .setType(type),
+                      selected: _typeFilter == type,
+                      onTap: () => setState(() => _typeFilter = type),
                     ),
                 ],
               ),
@@ -111,32 +147,28 @@ class ShoppingListFilterSheet extends ConsumerWidget {
                 children: [
                   _SortTile(
                     label: l10n.filterBiggestAmount,
-                    selected: sort == ShoppingListSort.highestTotal,
-                    onTap: () => ref
-                        .read(listSortProvider.notifier)
-                        .setSort(ShoppingListSort.highestTotal),
+                    selected: _sort == ShoppingListSort.highestTotal,
+                    onTap: () =>
+                        setState(() => _sort = ShoppingListSort.highestTotal),
                   ),
                   _SortTile(
                     label: l10n.filterSmallestAmount,
-                    selected: sort == ShoppingListSort.lowestTotal,
-                    onTap: () => ref
-                        .read(listSortProvider.notifier)
-                        .setSort(ShoppingListSort.lowestTotal),
+                    selected: _sort == ShoppingListSort.lowestTotal,
+                    onTap: () =>
+                        setState(() => _sort = ShoppingListSort.lowestTotal),
                   ),
                 ],
               ),
             ),
-            if (hasFilters) ...[
+            if (_hasFilters) ...[
               const SizedBox(height: AppSpacing.md),
               TextButton(
                 onPressed: () {
-                  ref
-                      .read(listCurrencyFilterProvider.notifier)
-                      .setCurrency(null);
-                  ref.read(listTypeFilterProvider.notifier).setType(null);
-                  ref
-                      .read(listSortProvider.notifier)
-                      .setSort(ShoppingListSort.newest);
+                  setState(() {
+                    _currencyFilter = null;
+                    _typeFilter = null;
+                    _sort = ShoppingListSort.newest;
+                  });
                 },
                 child: Text(l10n.filterClear),
               ),

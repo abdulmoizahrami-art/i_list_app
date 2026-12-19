@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:ilist/core/database/app_database.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
+import 'package:ilist/core/models/wallet_currency.dart';
 import 'package:ilist/core/widgets/amount_currency_dropdown.dart';
+import 'package:ilist/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/create_edit_shopping_list_page.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/shopping_lists_page.dart';
@@ -41,6 +43,37 @@ void main() {
     expect(find.text(l10n.nameRequired), findsOneWidget);
     expect(find.byType(AmountCurrencyDropdown), findsOneWidget);
     expect(find.text('؋'), findsWidgets);
+    expect(find.text(l10n.walletCurrencyAfn), findsNothing);
+  });
+
+  testWidgets('currency dropdown shows name and symbol in menu items', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('fa'));
+    await tester.pumpWidget(
+      pumpLocalized(
+        const CreateEditShoppingListPage(),
+        overrides: [
+          walletCurrenciesProvider.overrideWith(
+            (ref) =>
+                Stream.value(const [WalletCurrency.afn, WalletCurrency.usd]),
+          ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('؋'), findsOneWidget);
+    expect(find.text(l10n.walletCurrencyAfn), findsNothing);
+    expect(find.text(l10n.walletCurrencyUsd), findsNothing);
+
+    await tester.tap(find.byType(AmountCurrencyDropdown));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.walletCurrencyAfn), findsOneWidget);
+    expect(find.text(l10n.walletCurrencyUsd), findsOneWidget);
+    expect(find.text('؋'), findsWidgets);
+    expect(find.text(r'$'), findsOneWidget);
   });
 
   testWidgets('create list form keeps space between title and fields', (
@@ -274,6 +307,7 @@ void main() {
     expect(find.text(l10n.filterSmallestAmount), findsOneWidget);
     expect(find.text(l10n.sortNewest), findsNothing);
     expect(find.text('خانه'), findsOneWidget);
+    expect(find.text(l10n.confirm), findsOneWidget);
 
     await tester.tapAt(const Offset(20, 24));
     await tester.pumpAndSettle();

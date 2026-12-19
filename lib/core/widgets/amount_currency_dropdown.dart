@@ -20,6 +20,18 @@ class AmountCurrencyDropdown extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback? onAddCurrency;
 
+  static String _currencyName(BuildContext context, WalletCurrency currency) {
+    final l10n = context.l10n;
+    return switch (currency.code) {
+      'AFN' => l10n.walletCurrencyAfn,
+      'USD' => l10n.walletCurrencyUsd,
+      'IRR' => l10n.walletCurrencyIrr,
+      'EUR' => l10n.walletCurrencyEur,
+      'PKR' => l10n.walletCurrencyPkr,
+      _ => currency.name,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -29,56 +41,72 @@ class AmountCurrencyDropdown extends StatelessWidget {
       if (!currencies.any((currency) => currency.code == selectedCode))
         WalletCurrency.fromCode(selectedCode),
     ];
-    final value = options.any((currency) => currency.code == selectedCode)
-        ? selectedCode
-        : WalletCurrency.afn.code;
+    final selected = options.firstWhere(
+      (currency) => currency.code == selectedCode,
+      orElse: () => WalletCurrency.afn,
+    );
+    final color = theme.colorScheme.primary;
 
-    return DropdownButtonHideUnderline(
-      child: DropdownButton<String>(
-        value: value,
-        isDense: true,
-        borderRadius: BorderRadius.circular(12),
-        icon: Icon(
-          Icons.keyboard_arrow_down_rounded,
-          color: theme.colorScheme.primary,
-        ),
-        selectedItemBuilder: (context) {
-          return [
-            for (final currency in options)
-              Align(alignment: Alignment.center, child: Text(currency.symbol)),
-            if (onAddCurrency != null)
-              Align(
-                alignment: Alignment.center,
-                child: Text('+ ${l10n.walletAddCurrency}'),
+    return PopupMenuButton<String>(
+      enabled: enabled,
+      tooltip: l10n.listCurrencyLabel,
+      padding: EdgeInsets.zero,
+      splashRadius: 18,
+      offset: const Offset(0, 36),
+      onSelected: (code) {
+        if (code == addValue) {
+          onAddCurrency?.call();
+          return;
+        }
+        onChanged(code);
+      },
+      itemBuilder: (context) => [
+        for (final currency in options)
+          PopupMenuItem(
+            value: currency.code,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _currencyName(context, currency),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  currency.symbol,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (onAddCurrency != null)
+          PopupMenuItem(
+            value: addValue,
+            child: Text('+ ${l10n.walletAddCurrency}'),
+          ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              selected.symbol,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w800,
               ),
-          ];
-        },
-        style: theme.textTheme.bodyMedium?.copyWith(
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.w800,
+            ),
+            SizedBox(width: 8),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: color),
+          ],
         ),
-        items: [
-          for (final currency in options)
-            DropdownMenuItem(
-              value: currency.code,
-              child: Text(currency.symbol),
-            ),
-          if (onAddCurrency != null)
-            DropdownMenuItem(
-              value: addValue,
-              child: Text('+ ${l10n.walletAddCurrency}'),
-            ),
-        ],
-        onChanged: enabled
-            ? (code) {
-                if (code == null) return;
-                if (code == addValue) {
-                  onAddCurrency?.call();
-                  return;
-                }
-                onChanged(code);
-              }
-            : null,
       ),
     );
   }
