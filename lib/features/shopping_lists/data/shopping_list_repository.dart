@@ -5,6 +5,7 @@ import 'package:ilist/core/database/daos/shopping_list_dao.dart';
 import 'package:ilist/core/models/shopping_list_models.dart';
 import 'package:ilist/core/storage/image_storage.dart';
 import 'package:ilist/core/utils/app_log.dart';
+import 'package:ilist/features/wallet/data/wallet_repository.dart';
 import 'package:uuid/uuid.dart';
 
 class ShoppingListRepository {
@@ -12,15 +13,18 @@ class ShoppingListRepository {
     required ShoppingListDao listDao,
     required AppDatabase database,
     required ImageStorage imageStorage,
+    required WalletRepository walletRepository,
     Uuid? uuid,
   }) : _listDao = listDao,
        _database = database,
        _imageStorage = imageStorage,
+       _walletRepository = walletRepository,
        _uuid = uuid ?? const Uuid();
 
   final ShoppingListDao _listDao;
   final AppDatabase _database;
   final ImageStorage _imageStorage;
+  final WalletRepository _walletRepository;
   final Uuid _uuid;
 
   Stream<List<ShoppingListSummary>> watchSummaries({
@@ -142,6 +146,7 @@ class ShoppingListRepository {
       final items = await _database.shoppingItemDao.getByListId(id);
 
       await _database.transaction(() async {
+        await _walletRepository.deleteShoppingListExpenses(id);
         await _listDao.deleteById(id);
       });
 

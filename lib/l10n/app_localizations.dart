@@ -451,6 +451,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AFN'**
   String get currencySymbol;
+
+  /// No description provided for @walletTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get walletTitle;
+
+  /// No description provided for @walletOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open wallet'**
+  String get walletOpen;
+
+  /// No description provided for @walletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get walletBalance;
+
+  /// No description provided for @walletShowBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Show balance'**
+  String get walletShowBalance;
+
+  /// No description provided for @walletHideBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide balance'**
+  String get walletHideBalance;
+
+  /// No description provided for @walletIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get walletIncome;
+
+  /// No description provided for @walletExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get walletExpense;
+
+  /// No description provided for @walletAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get walletAll;
+
+  /// No description provided for @walletAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transaction'**
+  String get walletAdd;
+
+  /// No description provided for @walletAddIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income'**
+  String get walletAddIncome;
+
+  /// No description provided for @walletAddExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get walletAddExpense;
+
+  /// No description provided for @walletEditIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit income'**
+  String get walletEditIncome;
+
+  /// No description provided for @walletEditExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit expense'**
+  String get walletEditExpense;
+
+  /// No description provided for @walletHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get walletHistory;
+
+  /// No description provided for @walletAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get walletAmountLabel;
+
+  /// No description provided for @walletTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get walletTitleLabel;
+
+  /// No description provided for @walletNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get walletNoteLabel;
+
+  /// No description provided for @walletDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get walletDateLabel;
+
+  /// No description provided for @walletEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions yet'**
+  String get walletEmptyTitle;
+
+  /// No description provided for @walletEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add income or an expense to start tracking your wallet.'**
+  String get walletEmptyBody;
+
+  /// No description provided for @walletEmptyFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions match this filter.'**
+  String get walletEmptyFiltered;
+
+  /// No description provided for @walletAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount'**
+  String get walletAmountRequired;
+
+  /// No description provided for @walletAmountTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount must be greater than zero'**
+  String get walletAmountTooSmall;
+
+  /// No description provided for @walletTitleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title is required'**
+  String get walletTitleRequired;
+
+  /// No description provided for @walletShoppingExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get walletShoppingExpense;
+
+  /// No description provided for @walletDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete transaction?'**
+  String get walletDeleteTitle;
+
+  /// No description provided for @walletDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction will be removed from your wallet.'**
+  String get walletDeleteBody;
+
+  /// No description provided for @walletChooseType.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to add?'**
+  String get walletChooseType;
 }
 
 class _AppLocalizationsDelegate

@@ -13,12 +13,14 @@ class ShopingListHeader extends StatefulWidget {
     required this.onSearch,
     required this.hideSearch,
     required this.toggleSearch,
+    required this.openWallet,
   });
 
   final VoidCallback pickSort;
   final Function(String q) onSearch;
   final VoidCallback hideSearch;
   final VoidCallback toggleSearch;
+  final VoidCallback openWallet;
 
   @override
   State<ShopingListHeader> createState() => _ShopingListHeaderState();
@@ -90,58 +92,106 @@ class _ShopingListHeaderState extends State<ShopingListHeader> {
         child: SizedBox(
           height: 76,
           width: double.infinity,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _searching
-                      ? _buildSearchHeader(l10n)
-                      : _buildNormalHeader(l10n),
-                ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              final ultraCompact = width < 240;
+              final compact = width < 360;
+              final iconExtent = ultraCompact
+                  ? 36.0
+                  : compact
+                  ? 40.0
+                  : 48.0;
+              final horizontal = ultraCompact ? AppSpacing.xs : AppSpacing.md;
 
-                const SizedBox(width: AppSpacing.xs),
-
-                if (!_searching)
-                  IconButton(
-                    tooltip: l10n.searchListsHint,
-                    onPressed: _toggleSearch,
-                    icon: const AppSvgIcon(
-                      'search',
-                      assetPath: 'assets/icon/search.svg',
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: horizontal),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _searching
+                          ? _buildSearchHeader(l10n)
+                          : _buildNormalHeader(
+                              l10n,
+                              showLogo: !ultraCompact,
+                              logoSize: compact ? 36 : 44,
+                              showSubtitle: !ultraCompact,
+                            ),
                     ),
-                  ),
-
-                IconButton(
-                  tooltip: l10n.sortLists,
-                  onPressed: widget.pickSort,
-                  icon: const AppSvgIcon(
-                    'filter',
-                    assetPath: 'assets/icon/filter.svg',
-                  ),
+                    if (!_searching) ...[
+                      _headerButton(
+                        tooltip: l10n.walletOpen,
+                        onPressed: widget.openWallet,
+                        icon: const AppSvgIcon(
+                          'wallet',
+                          assetPath: 'assets/icon/wallet.svg',
+                        ),
+                        extent: iconExtent,
+                      ),
+                      _headerButton(
+                        tooltip: l10n.searchListsHint,
+                        onPressed: _toggleSearch,
+                        icon: const AppSvgIcon(
+                          'search',
+                          assetPath: 'assets/icon/search.svg',
+                        ),
+                        extent: iconExtent,
+                      ),
+                    ],
+                    _headerButton(
+                      tooltip: l10n.sortLists,
+                      onPressed: widget.pickSort,
+                      icon: const AppSvgIcon(
+                        'filter',
+                        assetPath: 'assets/icon/filter.svg',
+                      ),
+                      extent: iconExtent,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),
     );
   }
 
+  Widget _headerButton({
+    required String tooltip,
+    required VoidCallback onPressed,
+    required Widget icon,
+    required double extent,
+  }) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      constraints: BoxConstraints.tightFor(width: extent, height: extent),
+      icon: icon,
+    );
+  }
+
   // Normal header
-  Widget _buildNormalHeader(AppLocalizations l10n) {
+  Widget _buildNormalHeader(
+    AppLocalizations l10n, {
+    required bool showLogo,
+    required double logoSize,
+    required bool showSubtitle,
+  }) {
     return Row(
       children: [
-        Image.asset(
-          'assets/images/logo_ilist_logo.png',
-          width: 44,
-          height: 44,
-          fit: BoxFit.contain,
-          excludeFromSemantics: true,
-        ),
-
-        const SizedBox(width: AppSpacing.sm),
-
+        if (showLogo) ...[
+          Image.asset(
+            'assets/images/logo_ilist_logo.png',
+            width: logoSize,
+            height: logoSize,
+            fit: BoxFit.contain,
+            excludeFromSemantics: true,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+        ],
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -155,15 +205,15 @@ class _ShopingListHeaderState extends State<ShopingListHeader> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-
-              IText(
-                l10n.listsSubtitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(fontSize: 10),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              if (showSubtitle)
+                IText(
+                  l10n.listsSubtitle,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(fontSize: 10),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
             ],
           ),
         ),
@@ -185,7 +235,6 @@ class _ShopingListHeaderState extends State<ShopingListHeader> {
       child: Row(
         children: [
           Expanded(child: _buildSearchField(l10n)),
-
           SizedBox(
             width: 40,
             height: 40,

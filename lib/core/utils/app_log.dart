@@ -13,6 +13,7 @@ abstract final class AppLog {
   static const listDetails = 'list_details';
   static const itemForm = 'item_form';
   static const items = 'items';
+  static const wallet = 'wallet';
   static const image = 'image';
   static const database = 'database';
   static const validation = 'validation';

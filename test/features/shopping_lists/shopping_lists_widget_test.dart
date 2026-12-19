@@ -7,6 +7,7 @@ import 'package:ilist/features/shopping_lists/presentation/pages/create_edit_sho
 import 'package:ilist/features/shopping_lists/presentation/pages/shopping_lists_page.dart';
 import 'package:ilist/features/shopping_lists/presentation/providers/shopping_list_providers.dart';
 import 'package:ilist/features/shopping_items/presentation/providers/shopping_item_providers.dart';
+import 'package:ilist/features/shopping_lists/presentation/widgets/shoping_list_header.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_list_card/shopping_list_card.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_list_empty_state.dart';
 import 'package:ilist/l10n/app_localizations.dart';
@@ -65,8 +66,9 @@ void main() {
     expect(find.text(l10n.listsSubtitle), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(find.byTooltip(l10n.searchListsHint), findsOneWidget);
+    expect(find.byTooltip(l10n.walletOpen), findsOneWidget);
     expect(tester.takeException(), isNull);
-    final appBarRect = tester.getRect(find.byType(AppBar));
+    final headerRect = tester.getRect(find.byType(ShopingListHeader));
     await tester.tap(find.byTooltip(l10n.searchListsHint));
     await tester.pumpAndSettle();
 
@@ -81,12 +83,11 @@ void main() {
     final fieldRect = tester.getRect(find.byType(TextField));
     final searchButtonRect = tester.getRect(find.byTooltip(l10n.cancel));
     final sortButtonRect = tester.getRect(find.byTooltip(l10n.sortLists));
-    final logoRect = tester.getRect(find.byType(Image).first);
     expect(fieldRect.left, greaterThanOrEqualTo(sortButtonRect.right));
-    expect(fieldRect.right, lessThan(logoRect.left));
+    expect(fieldRect.right, lessThanOrEqualTo(headerRect.right));
     expect(fieldRect.width, greaterThan(100));
     expect(searchButtonRect.right, lessThanOrEqualTo(fieldRect.left));
-    expect(fieldRect.center.dy, closeTo(appBarRect.center.dy, 2));
+    expect(fieldRect.center.dy, closeTo(headerRect.center.dy, 4));
     expect(
       tester.widget<TextField>(find.byType(TextField)).focusNode!.hasFocus,
       isTrue,

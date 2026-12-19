@@ -4,6 +4,7 @@ import 'package:ilist/core/models/shopping_list_models.dart';
 import 'package:ilist/core/storage/image_storage.dart';
 import 'package:ilist/features/shopping_items/data/shopping_item_repository.dart';
 import 'package:ilist/features/shopping_lists/data/shopping_list_repository.dart';
+import 'package:ilist/features/wallet/data/wallet_repository.dart';
 
 void main() {
   late AppDatabase db;
@@ -13,13 +14,17 @@ void main() {
   setUp(() {
     db = AppDatabase.memory();
     final storage = ImageStorage();
+    final wallet = WalletRepository(walletDao: db.walletTransactionDao);
     lists = ShoppingListRepository(
       listDao: db.shoppingListDao,
       database: db,
       imageStorage: storage,
+      walletRepository: wallet,
     );
     items = ShoppingItemRepository(
       itemDao: db.shoppingItemDao,
+      database: db,
+      walletRepository: wallet,
       imageStorage: storage,
     );
   });

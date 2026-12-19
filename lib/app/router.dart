@@ -5,6 +5,7 @@ import 'package:ilist/features/shopping_lists/presentation/pages/create_edit_sho
 import 'package:ilist/features/shopping_lists/presentation/pages/shopping_list_details_page.dart';
 import 'package:ilist/features/shopping_lists/presentation/pages/shopping_lists_page.dart';
 import 'package:ilist/features/splash/presentation/pages/app_splash_page.dart';
+import 'package:ilist/features/wallet/presentation/pages/wallet_page.dart';
 
 GoRouter createRouter({required String initialLocation}) {
   return GoRouter(
@@ -27,6 +28,11 @@ GoRouter createRouter({required String initialLocation}) {
         path: '/',
         name: 'lists',
         builder: (context, state) => const ShoppingListsPage(),
+      ),
+      GoRoute(
+        path: '/wallet',
+        name: 'wallet',
+        builder: (context, state) => const WalletPage(),
       ),
       GoRoute(
         path: '/lists/new',

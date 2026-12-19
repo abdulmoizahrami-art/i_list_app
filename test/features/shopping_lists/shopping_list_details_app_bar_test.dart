@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ilist/core/utils/date_formatter.dart';
 import 'package:ilist/core/widgets/app_svg_icon.dart';
 import 'package:ilist/features/shopping_lists/presentation/widgets/shopping_list_details_app_bar.dart';
 
@@ -26,7 +27,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('۲۳ اسد'), findsOneWidget);
+    expect(
+      find.text(DateFormatter.formatAfghanDayMonth(DateTime.now())),
+      findsOneWidget,
+    );
 
     expect(find.byType(AppSvgIcon), findsOneWidget);
     expect(tester.takeException(), isNull);

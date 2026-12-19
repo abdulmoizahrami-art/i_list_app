@@ -197,4 +197,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencySymbol => 'AFN';
+
+  @override
+  String get walletTitle => 'Wallet';
+
+  @override
+  String get walletOpen => 'Open wallet';
+
+  @override
+  String get walletBalance => 'Balance';
+
+  @override
+  String get walletShowBalance => 'Show balance';
+
+  @override
+  String get walletHideBalance => 'Hide balance';
+
+  @override
+  String get walletIncome => 'Income';
+
+  @override
+  String get walletExpense => 'Expense';
+
+  @override
+  String get walletAll => 'All';
+
+  @override
+  String get walletAdd => 'Add transaction';
+
+  @override
+  String get walletAddIncome => 'Add income';
+
+  @override
+  String get walletAddExpense => 'Add expense';
+
+  @override
+  String get walletEditIncome => 'Edit income';
+
+  @override
+  String get walletEditExpense => 'Edit expense';
+
+  @override
+  String get walletHistory => 'History';
+
+  @override
+  String get walletAmountLabel => 'Amount';
+
+  @override
+  String get walletTitleLabel => 'Title';
+
+  @override
+  String get walletNoteLabel => 'Note (optional)';
+
+  @override
+  String get walletDateLabel => 'Date';
+
+  @override
+  String get walletEmptyTitle => 'No transactions yet';
+
+  @override
+  String get walletEmptyBody =>
+      'Add income or an expense to start tracking your wallet.';
+
+  @override
+  String get walletEmptyFiltered => 'No transactions match this filter.';
+
+  @override
+  String get walletAmountRequired => 'Enter a valid amount';
+
+  @override
+  String get walletAmountTooSmall => 'Amount must be greater than zero';
+
+  @override
+  String get walletTitleRequired => 'Title is required';
+
+  @override
+  String get walletShoppingExpense => 'Shopping';
+
+  @override
+  String get walletDeleteTitle => 'Delete transaction?';
+
+  @override
+  String get walletDeleteBody =>
+      'This transaction will be removed from your wallet.';
+
+  @override
+  String get walletChooseType => 'What do you want to add?';
 }

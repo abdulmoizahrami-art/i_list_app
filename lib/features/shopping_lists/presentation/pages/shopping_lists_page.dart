@@ -206,6 +206,7 @@ class _ShoppingListsPageState extends ConsumerState<ShoppingListsPage> {
           },
           toggleSearch: _toggleSearch,
           hideSearch: _hideSearch,
+          openWallet: () => context.push('/wallet'),
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,

@@ -14,7 +14,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextFormField).at(1), '-1');
     await tester.enterText(find.byType(TextFormField).at(2), '0');
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();

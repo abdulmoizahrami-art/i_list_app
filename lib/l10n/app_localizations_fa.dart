@@ -197,4 +197,89 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get currencySymbol => '؋';
+
+  @override
+  String get walletTitle => 'کیف پول';
+
+  @override
+  String get walletOpen => 'باز کردن کیف پول';
+
+  @override
+  String get walletBalance => 'موجودی';
+
+  @override
+  String get walletShowBalance => 'نمایش موجودی';
+
+  @override
+  String get walletHideBalance => 'پنهان کردن موجودی';
+
+  @override
+  String get walletIncome => 'درآمد';
+
+  @override
+  String get walletExpense => 'مصرف';
+
+  @override
+  String get walletAll => 'همه';
+
+  @override
+  String get walletAdd => 'افزودن معامله';
+
+  @override
+  String get walletAddIncome => 'افزودن درآمد';
+
+  @override
+  String get walletAddExpense => 'افزودن مصرف';
+
+  @override
+  String get walletEditIncome => 'ویرایش درآمد';
+
+  @override
+  String get walletEditExpense => 'ویرایش مصرف';
+
+  @override
+  String get walletHistory => 'تاریخچه';
+
+  @override
+  String get walletAmountLabel => 'مبلغ';
+
+  @override
+  String get walletTitleLabel => 'عنوان';
+
+  @override
+  String get walletNoteLabel => 'یادداشت (اختیاری)';
+
+  @override
+  String get walletDateLabel => 'تاریخ';
+
+  @override
+  String get walletEmptyTitle => 'هنوز معامله‌ای نیست';
+
+  @override
+  String get walletEmptyBody =>
+      'برای پیگیری کیف پول، درآمد یا مصرف اضافه کنید.';
+
+  @override
+  String get walletEmptyFiltered => 'معامله‌ای با این فیلتر پیدا نشد.';
+
+  @override
+  String get walletAmountRequired => 'مبلغ معتبر وارد کنید';
+
+  @override
+  String get walletAmountTooSmall => 'مبلغ باید بیشتر از صفر باشد';
+
+  @override
+  String get walletTitleRequired => 'عنوان الزامی است';
+
+  @override
+  String get walletShoppingExpense => 'خرید';
+
+  @override
+  String get walletDeleteTitle => 'معامله حذف شود؟';
+
+  @override
+  String get walletDeleteBody => 'این معامله از کیف پول حذف می‌شود.';
+
+  @override
+  String get walletChooseType => 'چه چیزی می‌خواهید اضافه کنید؟';
 }

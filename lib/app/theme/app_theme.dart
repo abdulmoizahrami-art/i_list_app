@@ -25,6 +25,65 @@ abstract final class AppTheme {
     );
   }
 
+  static ThemeData walletFrom(ThemeData base) {
+    final isDark = base.brightness == Brightness.dark;
+    final primary = isDark
+        ? AppColors.walletDarkPrimary
+        : AppColors.walletPrimary;
+    final primarySoft = isDark
+        ? AppColors.walletDarkPrimary
+        : AppColors.walletPrimarySoft;
+    final scaffold = isDark
+        ? base.scaffoldBackgroundColor
+        : AppColors.walletLightBackground;
+
+    return base.copyWith(
+      colorScheme: base.colorScheme.copyWith(
+        primary: primary,
+        secondary: primarySoft,
+        primaryContainer: primarySoft,
+        onPrimary: AppColors.onPrimary,
+      ),
+      scaffoldBackgroundColor: scaffold,
+      appBarTheme: base.appBarTheme.copyWith(
+        backgroundColor: scaffold,
+        foregroundColor: base.colorScheme.onSurface,
+      ),
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        fillColor: primary.withValues(alpha: 0.08),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+          borderSide: BorderSide(color: primary, width: 1.5),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: primary,
+          foregroundColor: AppColors.onPrimary,
+          minimumSize: const Size.fromHeight(64),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: _fontFamily,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primary,
+        foregroundColor: AppColors.onPrimary,
+        elevation: 2,
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        selectedColor: primarySoft,
+        checkmarkColor: primary,
+      ),
+    );
+  }
+
   static TextTheme _buildTextTheme({
     required Color color,
     required Color muted,

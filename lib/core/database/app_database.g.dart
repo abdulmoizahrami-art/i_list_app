@@ -1018,15 +1018,693 @@ class ShoppingItemsCompanion extends UpdateCompanion<ShoppingItem> {
   }
 }
 
+class $WalletTransactionsTable extends WalletTransactions
+    with TableInfo<$WalletTransactionsTable, WalletTransactionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WalletTransactionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountPulMeta = const VerificationMeta(
+    'amountPul',
+  );
+  @override
+  late final GeneratedColumn<int> amountPul = GeneratedColumn<int>(
+    'amount_pul',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> occurredAt = GeneratedColumn<DateTime>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shoppingItemIdMeta = const VerificationMeta(
+    'shoppingItemId',
+  );
+  @override
+  late final GeneratedColumn<String> shoppingItemId = GeneratedColumn<String>(
+    'shopping_item_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES shopping_items (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _shoppingListIdMeta = const VerificationMeta(
+    'shoppingListId',
+  );
+  @override
+  late final GeneratedColumn<String> shoppingListId = GeneratedColumn<String>(
+    'shopping_list_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES shopping_lists (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    type,
+    amountPul,
+    title,
+    note,
+    occurredAt,
+    createdAt,
+    updatedAt,
+    source,
+    shoppingItemId,
+    shoppingListId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'wallet_transactions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WalletTransactionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('amount_pul')) {
+      context.handle(
+        _amountPulMeta,
+        amountPul.isAcceptableOrUnknown(data['amount_pul']!, _amountPulMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountPulMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('shopping_item_id')) {
+      context.handle(
+        _shoppingItemIdMeta,
+        shoppingItemId.isAcceptableOrUnknown(
+          data['shopping_item_id']!,
+          _shoppingItemIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('shopping_list_id')) {
+      context.handle(
+        _shoppingListIdMeta,
+        shoppingListId.isAcceptableOrUnknown(
+          data['shopping_list_id']!,
+          _shoppingListIdMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WalletTransactionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WalletTransactionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      amountPul: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}amount_pul'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      shoppingItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shopping_item_id'],
+      ),
+      shoppingListId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shopping_list_id'],
+      ),
+    );
+  }
+
+  @override
+  $WalletTransactionsTable createAlias(String alias) {
+    return $WalletTransactionsTable(attachedDatabase, alias);
+  }
+}
+
+class WalletTransactionRow extends DataClass
+    implements Insertable<WalletTransactionRow> {
+  final String id;
+  final String type;
+  final int amountPul;
+  final String title;
+  final String? note;
+  final DateTime occurredAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String source;
+  final String? shoppingItemId;
+  final String? shoppingListId;
+  const WalletTransactionRow({
+    required this.id,
+    required this.type,
+    required this.amountPul,
+    required this.title,
+    this.note,
+    required this.occurredAt,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.source,
+    this.shoppingItemId,
+    this.shoppingListId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['type'] = Variable<String>(type);
+    map['amount_pul'] = Variable<int>(amountPul);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['occurred_at'] = Variable<DateTime>(occurredAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || shoppingItemId != null) {
+      map['shopping_item_id'] = Variable<String>(shoppingItemId);
+    }
+    if (!nullToAbsent || shoppingListId != null) {
+      map['shopping_list_id'] = Variable<String>(shoppingListId);
+    }
+    return map;
+  }
+
+  WalletTransactionsCompanion toCompanion(bool nullToAbsent) {
+    return WalletTransactionsCompanion(
+      id: Value(id),
+      type: Value(type),
+      amountPul: Value(amountPul),
+      title: Value(title),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      occurredAt: Value(occurredAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      source: Value(source),
+      shoppingItemId: shoppingItemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shoppingItemId),
+      shoppingListId: shoppingListId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shoppingListId),
+    );
+  }
+
+  factory WalletTransactionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WalletTransactionRow(
+      id: serializer.fromJson<String>(json['id']),
+      type: serializer.fromJson<String>(json['type']),
+      amountPul: serializer.fromJson<int>(json['amountPul']),
+      title: serializer.fromJson<String>(json['title']),
+      note: serializer.fromJson<String?>(json['note']),
+      occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      source: serializer.fromJson<String>(json['source']),
+      shoppingItemId: serializer.fromJson<String?>(json['shoppingItemId']),
+      shoppingListId: serializer.fromJson<String?>(json['shoppingListId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'type': serializer.toJson<String>(type),
+      'amountPul': serializer.toJson<int>(amountPul),
+      'title': serializer.toJson<String>(title),
+      'note': serializer.toJson<String?>(note),
+      'occurredAt': serializer.toJson<DateTime>(occurredAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'source': serializer.toJson<String>(source),
+      'shoppingItemId': serializer.toJson<String?>(shoppingItemId),
+      'shoppingListId': serializer.toJson<String?>(shoppingListId),
+    };
+  }
+
+  WalletTransactionRow copyWith({
+    String? id,
+    String? type,
+    int? amountPul,
+    String? title,
+    Value<String?> note = const Value.absent(),
+    DateTime? occurredAt,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? source,
+    Value<String?> shoppingItemId = const Value.absent(),
+    Value<String?> shoppingListId = const Value.absent(),
+  }) => WalletTransactionRow(
+    id: id ?? this.id,
+    type: type ?? this.type,
+    amountPul: amountPul ?? this.amountPul,
+    title: title ?? this.title,
+    note: note.present ? note.value : this.note,
+    occurredAt: occurredAt ?? this.occurredAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    source: source ?? this.source,
+    shoppingItemId: shoppingItemId.present
+        ? shoppingItemId.value
+        : this.shoppingItemId,
+    shoppingListId: shoppingListId.present
+        ? shoppingListId.value
+        : this.shoppingListId,
+  );
+  WalletTransactionRow copyWithCompanion(WalletTransactionsCompanion data) {
+    return WalletTransactionRow(
+      id: data.id.present ? data.id.value : this.id,
+      type: data.type.present ? data.type.value : this.type,
+      amountPul: data.amountPul.present ? data.amountPul.value : this.amountPul,
+      title: data.title.present ? data.title.value : this.title,
+      note: data.note.present ? data.note.value : this.note,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      source: data.source.present ? data.source.value : this.source,
+      shoppingItemId: data.shoppingItemId.present
+          ? data.shoppingItemId.value
+          : this.shoppingItemId,
+      shoppingListId: data.shoppingListId.present
+          ? data.shoppingListId.value
+          : this.shoppingListId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletTransactionRow(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('amountPul: $amountPul, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('source: $source, ')
+          ..write('shoppingItemId: $shoppingItemId, ')
+          ..write('shoppingListId: $shoppingListId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    type,
+    amountPul,
+    title,
+    note,
+    occurredAt,
+    createdAt,
+    updatedAt,
+    source,
+    shoppingItemId,
+    shoppingListId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WalletTransactionRow &&
+          other.id == this.id &&
+          other.type == this.type &&
+          other.amountPul == this.amountPul &&
+          other.title == this.title &&
+          other.note == this.note &&
+          other.occurredAt == this.occurredAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.source == this.source &&
+          other.shoppingItemId == this.shoppingItemId &&
+          other.shoppingListId == this.shoppingListId);
+}
+
+class WalletTransactionsCompanion
+    extends UpdateCompanion<WalletTransactionRow> {
+  final Value<String> id;
+  final Value<String> type;
+  final Value<int> amountPul;
+  final Value<String> title;
+  final Value<String?> note;
+  final Value<DateTime> occurredAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> source;
+  final Value<String?> shoppingItemId;
+  final Value<String?> shoppingListId;
+  final Value<int> rowid;
+  const WalletTransactionsCompanion({
+    this.id = const Value.absent(),
+    this.type = const Value.absent(),
+    this.amountPul = const Value.absent(),
+    this.title = const Value.absent(),
+    this.note = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.source = const Value.absent(),
+    this.shoppingItemId = const Value.absent(),
+    this.shoppingListId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WalletTransactionsCompanion.insert({
+    required String id,
+    required String type,
+    required int amountPul,
+    required String title,
+    this.note = const Value.absent(),
+    required DateTime occurredAt,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    required String source,
+    this.shoppingItemId = const Value.absent(),
+    this.shoppingListId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       type = Value(type),
+       amountPul = Value(amountPul),
+       title = Value(title),
+       occurredAt = Value(occurredAt),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       source = Value(source);
+  static Insertable<WalletTransactionRow> custom({
+    Expression<String>? id,
+    Expression<String>? type,
+    Expression<int>? amountPul,
+    Expression<String>? title,
+    Expression<String>? note,
+    Expression<DateTime>? occurredAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? source,
+    Expression<String>? shoppingItemId,
+    Expression<String>? shoppingListId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (type != null) 'type': type,
+      if (amountPul != null) 'amount_pul': amountPul,
+      if (title != null) 'title': title,
+      if (note != null) 'note': note,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (source != null) 'source': source,
+      if (shoppingItemId != null) 'shopping_item_id': shoppingItemId,
+      if (shoppingListId != null) 'shopping_list_id': shoppingListId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WalletTransactionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? type,
+    Value<int>? amountPul,
+    Value<String>? title,
+    Value<String?>? note,
+    Value<DateTime>? occurredAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? source,
+    Value<String?>? shoppingItemId,
+    Value<String?>? shoppingListId,
+    Value<int>? rowid,
+  }) {
+    return WalletTransactionsCompanion(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      amountPul: amountPul ?? this.amountPul,
+      title: title ?? this.title,
+      note: note ?? this.note,
+      occurredAt: occurredAt ?? this.occurredAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      source: source ?? this.source,
+      shoppingItemId: shoppingItemId ?? this.shoppingItemId,
+      shoppingListId: shoppingListId ?? this.shoppingListId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (amountPul.present) {
+      map['amount_pul'] = Variable<int>(amountPul.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<DateTime>(occurredAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (shoppingItemId.present) {
+      map['shopping_item_id'] = Variable<String>(shoppingItemId.value);
+    }
+    if (shoppingListId.present) {
+      map['shopping_list_id'] = Variable<String>(shoppingListId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletTransactionsCompanion(')
+          ..write('id: $id, ')
+          ..write('type: $type, ')
+          ..write('amountPul: $amountPul, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('source: $source, ')
+          ..write('shoppingItemId: $shoppingItemId, ')
+          ..write('shoppingListId: $shoppingListId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ShoppingListsTable shoppingLists = $ShoppingListsTable(this);
   late final $ShoppingItemsTable shoppingItems = $ShoppingItemsTable(this);
+  late final $WalletTransactionsTable walletTransactions =
+      $WalletTransactionsTable(this);
   late final ShoppingListDao shoppingListDao = ShoppingListDao(
     this as AppDatabase,
   );
   late final ShoppingItemDao shoppingItemDao = ShoppingItemDao(
+    this as AppDatabase,
+  );
+  late final WalletTransactionDao walletTransactionDao = WalletTransactionDao(
     this as AppDatabase,
   );
   @override
@@ -1036,6 +1714,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     shoppingLists,
     shoppingItems,
+    walletTransactions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1045,6 +1724,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('shopping_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'shopping_items',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('wallet_transactions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'shopping_lists',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('wallet_transactions', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -1098,6 +1791,33 @@ final class $$ShoppingListsTableReferences
     ).filter((f) => f.listId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_shoppingItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $WalletTransactionsTable,
+    List<WalletTransactionRow>
+  >
+  _walletTransactionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.walletTransactions,
+        aliasName: $_aliasNameGenerator(
+          db.shoppingLists.id,
+          db.walletTransactions.shoppingListId,
+        ),
+      );
+
+  $$WalletTransactionsTableProcessedTableManager get walletTransactionsRefs {
+    final manager = $$WalletTransactionsTableTableManager(
+      $_db,
+      $_db.walletTransactions,
+    ).filter((f) => f.shoppingListId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _walletTransactionsRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1169,6 +1889,31 @@ class $$ShoppingListsTableFilterComposer
           }) => $$ShoppingItemsTableFilterComposer(
             $db: $db,
             $table: $db.shoppingItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> walletTransactionsRefs(
+    Expression<bool> Function($$WalletTransactionsTableFilterComposer f) f,
+  ) {
+    final $$WalletTransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.walletTransactions,
+      getReferencedColumn: (t) => t.shoppingListId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WalletTransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.walletTransactions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1286,6 +2031,32 @@ class $$ShoppingListsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> walletTransactionsRefs<T extends Object>(
+    Expression<T> Function($$WalletTransactionsTableAnnotationComposer a) f,
+  ) {
+    final $$WalletTransactionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.walletTransactions,
+          getReferencedColumn: (t) => t.shoppingListId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$WalletTransactionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.walletTransactions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ShoppingListsTableTableManager
@@ -1301,7 +2072,10 @@ class $$ShoppingListsTableTableManager
           $$ShoppingListsTableUpdateCompanionBuilder,
           (ShoppingList, $$ShoppingListsTableReferences),
           ShoppingList,
-          PrefetchHooks Function({bool shoppingItemsRefs})
+          PrefetchHooks Function({
+            bool shoppingItemsRefs,
+            bool walletTransactionsRefs,
+          })
         > {
   $$ShoppingListsTableTableManager(_$AppDatabase db, $ShoppingListsTable table)
     : super(
@@ -1366,38 +2140,63 @@ class $$ShoppingListsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({shoppingItemsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (shoppingItemsRefs) db.shoppingItems,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (shoppingItemsRefs)
-                    await $_getPrefetchedData<
-                      ShoppingList,
-                      $ShoppingListsTable,
-                      ShoppingItem
-                    >(
-                      currentTable: table,
-                      referencedTable: $$ShoppingListsTableReferences
-                          ._shoppingItemsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$ShoppingListsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).shoppingItemsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.listId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({shoppingItemsRefs = false, walletTransactionsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (shoppingItemsRefs) db.shoppingItems,
+                    if (walletTransactionsRefs) db.walletTransactions,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (shoppingItemsRefs)
+                        await $_getPrefetchedData<
+                          ShoppingList,
+                          $ShoppingListsTable,
+                          ShoppingItem
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ShoppingListsTableReferences
+                              ._shoppingItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ShoppingListsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).shoppingItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.listId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (walletTransactionsRefs)
+                        await $_getPrefetchedData<
+                          ShoppingList,
+                          $ShoppingListsTable,
+                          WalletTransactionRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ShoppingListsTableReferences
+                              ._walletTransactionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ShoppingListsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).walletTransactionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.shoppingListId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1414,7 +2213,10 @@ typedef $$ShoppingListsTableProcessedTableManager =
       $$ShoppingListsTableUpdateCompanionBuilder,
       (ShoppingList, $$ShoppingListsTableReferences),
       ShoppingList,
-      PrefetchHooks Function({bool shoppingItemsRefs})
+      PrefetchHooks Function({
+        bool shoppingItemsRefs,
+        bool walletTransactionsRefs,
+      })
     >;
 typedef $$ShoppingItemsTableCreateCompanionBuilder =
     ShoppingItemsCompanion Function({
@@ -1465,6 +2267,33 @@ final class $$ShoppingItemsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $WalletTransactionsTable,
+    List<WalletTransactionRow>
+  >
+  _walletTransactionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.walletTransactions,
+        aliasName: $_aliasNameGenerator(
+          db.shoppingItems.id,
+          db.walletTransactions.shoppingItemId,
+        ),
+      );
+
+  $$WalletTransactionsTableProcessedTableManager get walletTransactionsRefs {
+    final manager = $$WalletTransactionsTableTableManager(
+      $_db,
+      $_db.walletTransactions,
+    ).filter((f) => f.shoppingItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _walletTransactionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -1534,6 +2363,31 @@ class $$ShoppingItemsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> walletTransactionsRefs(
+    Expression<bool> Function($$WalletTransactionsTableFilterComposer f) f,
+  ) {
+    final $$WalletTransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.walletTransactions,
+      getReferencedColumn: (t) => t.shoppingItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WalletTransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.walletTransactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -1657,6 +2511,32 @@ class $$ShoppingItemsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> walletTransactionsRefs<T extends Object>(
+    Expression<T> Function($$WalletTransactionsTableAnnotationComposer a) f,
+  ) {
+    final $$WalletTransactionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.walletTransactions,
+          getReferencedColumn: (t) => t.shoppingItemId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$WalletTransactionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.walletTransactions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ShoppingItemsTableTableManager
@@ -1672,7 +2552,7 @@ class $$ShoppingItemsTableTableManager
           $$ShoppingItemsTableUpdateCompanionBuilder,
           (ShoppingItem, $$ShoppingItemsTableReferences),
           ShoppingItem,
-          PrefetchHooks Function({bool listId})
+          PrefetchHooks Function({bool listId, bool walletTransactionsRefs})
         > {
   $$ShoppingItemsTableTableManager(_$AppDatabase db, $ShoppingItemsTable table)
     : super(
@@ -1737,47 +2617,74 @@ class $$ShoppingItemsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({listId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (listId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.listId,
-                                referencedTable: $$ShoppingItemsTableReferences
-                                    ._listIdTable(db),
-                                referencedColumn: $$ShoppingItemsTableReferences
-                                    ._listIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({listId = false, walletTransactionsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (walletTransactionsRefs) db.walletTransactions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (listId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.listId,
+                                    referencedTable:
+                                        $$ShoppingItemsTableReferences
+                                            ._listIdTable(db),
+                                    referencedColumn:
+                                        $$ShoppingItemsTableReferences
+                                            ._listIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (walletTransactionsRefs)
+                        await $_getPrefetchedData<
+                          ShoppingItem,
+                          $ShoppingItemsTable,
+                          WalletTransactionRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ShoppingItemsTableReferences
+                              ._walletTransactionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ShoppingItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).walletTransactionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.shoppingItemId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1794,7 +2701,555 @@ typedef $$ShoppingItemsTableProcessedTableManager =
       $$ShoppingItemsTableUpdateCompanionBuilder,
       (ShoppingItem, $$ShoppingItemsTableReferences),
       ShoppingItem,
-      PrefetchHooks Function({bool listId})
+      PrefetchHooks Function({bool listId, bool walletTransactionsRefs})
+    >;
+typedef $$WalletTransactionsTableCreateCompanionBuilder =
+    WalletTransactionsCompanion Function({
+      required String id,
+      required String type,
+      required int amountPul,
+      required String title,
+      Value<String?> note,
+      required DateTime occurredAt,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      required String source,
+      Value<String?> shoppingItemId,
+      Value<String?> shoppingListId,
+      Value<int> rowid,
+    });
+typedef $$WalletTransactionsTableUpdateCompanionBuilder =
+    WalletTransactionsCompanion Function({
+      Value<String> id,
+      Value<String> type,
+      Value<int> amountPul,
+      Value<String> title,
+      Value<String?> note,
+      Value<DateTime> occurredAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<String> source,
+      Value<String?> shoppingItemId,
+      Value<String?> shoppingListId,
+      Value<int> rowid,
+    });
+
+final class $$WalletTransactionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $WalletTransactionsTable,
+          WalletTransactionRow
+        > {
+  $$WalletTransactionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ShoppingItemsTable _shoppingItemIdTable(_$AppDatabase db) =>
+      db.shoppingItems.createAlias(
+        $_aliasNameGenerator(
+          db.walletTransactions.shoppingItemId,
+          db.shoppingItems.id,
+        ),
+      );
+
+  $$ShoppingItemsTableProcessedTableManager? get shoppingItemId {
+    final $_column = $_itemColumn<String>('shopping_item_id');
+    if ($_column == null) return null;
+    final manager = $$ShoppingItemsTableTableManager(
+      $_db,
+      $_db.shoppingItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_shoppingItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ShoppingListsTable _shoppingListIdTable(_$AppDatabase db) =>
+      db.shoppingLists.createAlias(
+        $_aliasNameGenerator(
+          db.walletTransactions.shoppingListId,
+          db.shoppingLists.id,
+        ),
+      );
+
+  $$ShoppingListsTableProcessedTableManager? get shoppingListId {
+    final $_column = $_itemColumn<String>('shopping_list_id');
+    if ($_column == null) return null;
+    final manager = $$ShoppingListsTableTableManager(
+      $_db,
+      $_db.shoppingLists,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_shoppingListIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$WalletTransactionsTableFilterComposer
+    extends Composer<_$AppDatabase, $WalletTransactionsTable> {
+  $$WalletTransactionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get amountPul => $composableBuilder(
+    column: $table.amountPul,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ShoppingItemsTableFilterComposer get shoppingItemId {
+    final $$ShoppingItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.shoppingItemId,
+      referencedTable: $db.shoppingItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShoppingItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.shoppingItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ShoppingListsTableFilterComposer get shoppingListId {
+    final $$ShoppingListsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.shoppingListId,
+      referencedTable: $db.shoppingLists,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShoppingListsTableFilterComposer(
+            $db: $db,
+            $table: $db.shoppingLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WalletTransactionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WalletTransactionsTable> {
+  $$WalletTransactionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get amountPul => $composableBuilder(
+    column: $table.amountPul,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ShoppingItemsTableOrderingComposer get shoppingItemId {
+    final $$ShoppingItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.shoppingItemId,
+      referencedTable: $db.shoppingItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShoppingItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.shoppingItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ShoppingListsTableOrderingComposer get shoppingListId {
+    final $$ShoppingListsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.shoppingListId,
+      referencedTable: $db.shoppingLists,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShoppingListsTableOrderingComposer(
+            $db: $db,
+            $table: $db.shoppingLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WalletTransactionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WalletTransactionsTable> {
+  $$WalletTransactionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPul =>
+      $composableBuilder(column: $table.amountPul, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  $$ShoppingItemsTableAnnotationComposer get shoppingItemId {
+    final $$ShoppingItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.shoppingItemId,
+      referencedTable: $db.shoppingItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShoppingItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.shoppingItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ShoppingListsTableAnnotationComposer get shoppingListId {
+    final $$ShoppingListsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.shoppingListId,
+      referencedTable: $db.shoppingLists,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShoppingListsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.shoppingLists,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WalletTransactionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WalletTransactionsTable,
+          WalletTransactionRow,
+          $$WalletTransactionsTableFilterComposer,
+          $$WalletTransactionsTableOrderingComposer,
+          $$WalletTransactionsTableAnnotationComposer,
+          $$WalletTransactionsTableCreateCompanionBuilder,
+          $$WalletTransactionsTableUpdateCompanionBuilder,
+          (WalletTransactionRow, $$WalletTransactionsTableReferences),
+          WalletTransactionRow,
+          PrefetchHooks Function({bool shoppingItemId, bool shoppingListId})
+        > {
+  $$WalletTransactionsTableTableManager(
+    _$AppDatabase db,
+    $WalletTransactionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WalletTransactionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WalletTransactionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WalletTransactionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<int> amountPul = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<DateTime> occurredAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> shoppingItemId = const Value.absent(),
+                Value<String?> shoppingListId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WalletTransactionsCompanion(
+                id: id,
+                type: type,
+                amountPul: amountPul,
+                title: title,
+                note: note,
+                occurredAt: occurredAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                source: source,
+                shoppingItemId: shoppingItemId,
+                shoppingListId: shoppingListId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String type,
+                required int amountPul,
+                required String title,
+                Value<String?> note = const Value.absent(),
+                required DateTime occurredAt,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                required String source,
+                Value<String?> shoppingItemId = const Value.absent(),
+                Value<String?> shoppingListId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WalletTransactionsCompanion.insert(
+                id: id,
+                type: type,
+                amountPul: amountPul,
+                title: title,
+                note: note,
+                occurredAt: occurredAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                source: source,
+                shoppingItemId: shoppingItemId,
+                shoppingListId: shoppingListId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$WalletTransactionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({shoppingItemId = false, shoppingListId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (shoppingItemId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.shoppingItemId,
+                                    referencedTable:
+                                        $$WalletTransactionsTableReferences
+                                            ._shoppingItemIdTable(db),
+                                    referencedColumn:
+                                        $$WalletTransactionsTableReferences
+                                            ._shoppingItemIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (shoppingListId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.shoppingListId,
+                                    referencedTable:
+                                        $$WalletTransactionsTableReferences
+                                            ._shoppingListIdTable(db),
+                                    referencedColumn:
+                                        $$WalletTransactionsTableReferences
+                                            ._shoppingListIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$WalletTransactionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WalletTransactionsTable,
+      WalletTransactionRow,
+      $$WalletTransactionsTableFilterComposer,
+      $$WalletTransactionsTableOrderingComposer,
+      $$WalletTransactionsTableAnnotationComposer,
+      $$WalletTransactionsTableCreateCompanionBuilder,
+      $$WalletTransactionsTableUpdateCompanionBuilder,
+      (WalletTransactionRow, $$WalletTransactionsTableReferences),
+      WalletTransactionRow,
+      PrefetchHooks Function({bool shoppingItemId, bool shoppingListId})
     >;
 
 class $AppDatabaseManager {
@@ -1804,4 +3259,6 @@ class $AppDatabaseManager {
       $$ShoppingListsTableTableManager(_db, _db.shoppingLists);
   $$ShoppingItemsTableTableManager get shoppingItems =>
       $$ShoppingItemsTableTableManager(_db, _db.shoppingItems);
+  $$WalletTransactionsTableTableManager get walletTransactions =>
+      $$WalletTransactionsTableTableManager(_db, _db.walletTransactions);
 }

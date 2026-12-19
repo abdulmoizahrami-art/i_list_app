@@ -44,7 +44,7 @@ void main() {
 
   group('CurrencyFormatter', () {
     test('formats whole afghanis without a decimal', () {
-      expect(CurrencyFormatter.format(20000), '۲۰۰ اف');
+      expect(CurrencyFormatter.format(20000), '۲۰۰ ؋');
     });
 
     test('formats fractional amounts', () {
@@ -59,7 +59,7 @@ void main() {
         CurrencyFormatter.format(-5, persianDigits: false, symbol: 'AFN'),
         '-0.05 AFN',
       );
-      expect(CurrencyFormatter.format(-100000), '-۱۰۰۰ اف');
+      expect(CurrencyFormatter.format(-100000), '-۱۰۰۰ ؋');
     });
   });
 }
